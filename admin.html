@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Painel Master</title>
+<style>
+:root{--pk:#d05d96;--tx:#33222b;--mut:#8a7480;--ln:#f0dde5;--bg:#fff8fb}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:var(--tx);background:var(--bg)}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--ln);padding:10px 14px;z-index:5}
+h1{font-size:17px;margin:0 0 8px}nav{display:flex;gap:6px;overflow-x:auto}
+nav button,.b{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;white-space:nowrap;cursor:pointer}
+nav button.on,.b.pk{background:var(--pk);color:#fff;border-color:var(--pk)}main{padding:14px;max-width:980px;margin:auto}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.n{font-size:26px;font-weight:700}.mu{color:var(--mut);font-size:13px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:10px;font:inherit;margin:3px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px}.x{overflow-x:auto}
+#lg{max-width:320px;margin:20vh auto;text-align:center}.err{color:#c0262d}.tag{font-size:11px;border-radius:6px;padding:2px 6px;background:#e8f7ee;color:#1b8a55}.tag.off{background:#fde8ea;color:#c0262d}
+.sw{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--ln)}.sw input{width:auto;margin:0;transform:scale(1.4)}</style></head><body>
+<div id="lg" class="card"><h1>Painel Master</h1><input id="pin" type="password" inputmode="numeric" placeholder="master_pin" autocomplete="off"><button class="b pk" id="go" style="width:100%">Entrar</button><p class="err" id="er"></p></div>
+<div id="app" hidden><header><h1>Painel Executivo</h1><nav id="nv"></nav></header><main id="mn"></main></div>
+<script>
+var URL_="https://hbxgmfoqjimwklcvyawj.supabase.co",KEY="sb_publishable_ZqiE4Q804Pc-9HQKMgvC_g_4om5b7GE",SITE="https://gustavodev079.github.io/catalogopampili/",PIN="",TAB="m",TM=0;
+var $=function(i){return document.getElementById(i)},E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+function rpc(f,a){return fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a)}).then(function(r){return r.json()})}
+function dt(s){var d=new Date(s);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+$("go").onclick=function(){PIN=$("pin").value;rpc("admin_login",{p_pin:PIN}).then(function(r){if(r&&r.ok){$("lg").hidden=true;$("app").hidden=false;show("m")}else $("er").textContent="PIN incorreto."})};
+var TABS={m:"Movimentação",b:"Marcas",r:"Representantes",a:"Auditoria de PDFs"};
+function show(t){TAB=t;clearInterval(TM);$("nv").innerHTML=Object.keys(TABS).map(function(k){return'<button class="'+(k==t?"on":"")+'" data-t="'+k+'">'+TABS[k]+'</button>'}).join("");
+ Array.prototype.forEach.call($("nv").children,function(b){b.onclick=function(){show(b.dataset.t)}});({m:tm,b:tb,r:tr,a:ta})[t]()}
+function tm(){function L(){rpc("admin_metricas",{p_pin:PIN}).then(function(r){if(!r.ok||TAB!="m")return;var h=0,me=0,pr=0;r.marcas.forEach(function(x){h+=x.hoje;me+=x.mes;pr+=x.pares_mes});
+ $("mn").innerHTML='<div class="g"><div class="card"><div class="n">'+h+'</div><span class="mu">pedidos hoje</span></div><div class="card"><div class="n">'+me+'</div><span class="mu">pedidos no mês</span></div><div class="card"><div class="n">'+pr+'</div><span class="mu">pares no mês</span></div></div>'+
+ '<div class="card x"><b>Por marca</b><table><tr><th>Marca<th>Hoje<th>Mês<th>Pares</tr>'+r.marcas.map(function(x){return"<tr><td>"+E(x.marca)+"<td>"+x.hoje+"<td>"+x.mes+"<td>"+x.pares_mes}).join("")+'</table></div>'+
+ '<div class="card x"><b>Por representante</b><table><tr><th>Marca<th>Representante<th>Hoje<th>Mês</tr>'+r.reps.map(function(x){return"<tr><td>"+E(x.marca)+"<td>"+E(x.rep)+"<td>"+x.hoje+"<td>"+x.mes}).join("")+'</table></div>'+
+ '<div class="card x"><b>Pedidos em tempo real</b> <span class="mu">(atualiza a cada 10 s)</span><table>'+r.feed.map(function(x){return"<tr><td>"+dt(x.em)+"<td>"+E(x.marca)+"<td>"+E(x.rep)+"<td>"+E(x.cliente)+"<td>"+E(x.total)}).join("")+'</table></div>'})}
+ L();TM=setInterval(L,10000)}
+var MODULOS_SISTEMA={ /* para um módulo novo, basta acrescentar uma chave aqui (e usar MOD("chave") no site) */
+ fast_pink:{nome:"Fast Pink",desc:"Banner, filtro e grades Fast Pink (lotes de pares)"},
+ preco_medio:{nome:"Tabela de Preço Médio",desc:"Seletor de prazo (60/75/90) e textos de tabela nos pedidos"}};
+function modsHtml(m){var cur=m.modulos_json||{};return'<div class="mu" style="margin:8px 0 2px">Módulos da marca</div>'+Object.keys(MODULOS_SISTEMA).map(function(k){var d=MODULOS_SISTEMA[k];
+ return'<label class="sw"><input type="checkbox" class="f-mod" data-k="'+k+'"'+(cur[k]===true?" checked":"")+'><span><b>'+E(d.nome)+'</b><br><small class="mu">'+E(d.desc)+'</small></span></label>'}).join("")+'<input type="hidden" class="f-modx" value="'+E(JSON.stringify(cur))+'">'}
+function mods(c){var o={};try{o=JSON.parse(c.querySelector(".f-modx").value)||{}}catch(e){}Array.prototype.forEach.call(c.querySelectorAll(".f-mod"),function(i){o[i.dataset.k]=i.checked});return o}
+function tb(){rpc("admin_marcas",{p_pin:PIN}).then(function(r){if(!r.ok)return;
+ var f=function(m){m=m||{};var id=m.slug||"nova";return'<div class="card" data-s="'+E(m.slug||"")+'"><b>'+E(m.nome_marca||"Nova marca")+'</b> '+(m.tem_pin?'<span class="tag">PIN definido</span>':'<span class="tag off">sem PIN</span>')+
+ '<input class="f-slug" placeholder="slug (ex: pampili)" value="'+E(m.slug)+'" '+(m.slug?"readonly":"")+'><input class="f-nome" placeholder="Nome da marca" value="'+E(m.nome_marca)+'"><input class="f-logo" placeholder="URL do logotipo" value="'+E(m.logo_url)+'">'+
+ '<div class="g"><label class="mu">Cor primária<input class="f-c1" type="color" value="'+E(m.cor_primaria||"#d05d96")+'"></label><label class="mu">Cor secundária<input class="f-c2" type="color" value="'+E(m.cor_secundaria||"#fff2f8")+'"></label>'+
+ '<label class="mu">Leitor de PDF<select class="f-ps"><option value="vendor"'+(m.parser_type=="vendor"?" selected":"")+'>VENDOR (regex local)</option><option value="universal_ia"'+(m.parser_type=="universal_ia"||m.parser_type=="gemini"?" selected":"")+'>Universal IA (Gemini)</option></select></label></div>'+
+ '<input class="f-gr" placeholder="Regra de grade (caixa / unidade / fastpink)" value="'+E(m.regra_grade||"caixa")+'"><textarea class="f-cat" rows="2" placeholder=\'Categorias JSON [["T","Tênis"],["B","Bolsas"]]\'>'+E(JSON.stringify(m.categorias_json||[]))+'</textarea>'+
+ '<textarea class="f-pz" rows="1" placeholder="Prazos JSON">'+E(JSON.stringify(m.prazos_json||["0","60","75","90"]))+'</textarea><textarea class="f-bn" rows="2" placeholder=\'Banners JSON [["https://.../b1.jpg",512,640]]\'>'+E(JSON.stringify(m.banners_json||[]))+'</textarea>'+
+ modsHtml(m)+'<input class="f-pin" placeholder="'+(m.tem_pin?"Novo marca_pin (vazio = manter)":"marca_pin universal da fábrica")+'" type="password"><button class="b pk sv">Salvar</button> <span class="mu ms"></span></div>'};
+ $("mn").innerHTML=r.marcas.map(f).join("")+f();
+ Array.prototype.forEach.call(document.querySelectorAll(".sv"),function(b){b.onclick=function(){var c=b.closest(".card"),q=function(s){return c.querySelector(s).value},p;
+  try{p={slug:q(".f-slug"),nome_marca:q(".f-nome"),logo_url:q(".f-logo"),cor_primaria:q(".f-c1"),cor_secundaria:q(".f-c2"),parser_type:q(".f-ps"),regra_grade:q(".f-gr"),categorias_json:JSON.parse(q(".f-cat")),prazos_json:JSON.parse(q(".f-pz")),banners_json:JSON.parse(q(".f-bn")),modulos_json:mods(c)}}catch(e){c.querySelector(".ms").textContent="JSON inválido.";return}
+  if(!p.slug||!p.nome_marca){c.querySelector(".ms").textContent="Preencha slug e nome.";return}
+  rpc("admin_marca_salvar",{p_pin:PIN,p:p,p_marca_pin:q(".f-pin")}).then(function(x){c.querySelector(".ms").textContent=x.ok?"Salvo.":"Erro ao salvar.";if(x.ok)setTimeout(tb,600)})}})})}
+function tr(){rpc("admin_reps",{p_pin:PIN}).then(function(r){if(!r.ok)return;
+ $("mn").innerHTML='<div class="card x"><table><tr><th>Marca<th>Representante<th>Link<th>Acesso<th></tr>'+r.reps.map(function(x){var l=SITE+"?marca="+x.marca+"&rep="+x.slug;
+ return"<tr><td>"+E(x.marca)+"<td>"+E(x.nome)+"<td><a href='"+E(l)+"' target=_blank>abrir</a> · <a href='#' class=cp data-l='"+E(l)+"'>copiar</a><td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativo":"bloqueado")+"</span><td><button class='b tg' data-i='"+x.id+"' data-a='"+(x.ativo?0:1)+"'>"+(x.ativo?"Bloquear":"Ativar")+"</button> <button class='b rp' data-i='"+x.id+"'>Redefinir PIN</button>"}).join("")+'</table></div>';
+ Array.prototype.forEach.call(document.querySelectorAll(".cp"),function(a){a.onclick=function(e){e.preventDefault();navigator.clipboard.writeText(a.dataset.l);a.textContent="copiado"}});
+ Array.prototype.forEach.call(document.querySelectorAll(".tg"),function(b){b.onclick=function(){rpc("admin_rep_ativo",{p_pin:PIN,p_id:b.dataset.i,p_ativo:b.dataset.a=="1"}).then(tr)}});
+ Array.prototype.forEach.call(document.querySelectorAll(".rp"),function(b){b.onclick=function(){var n=prompt("Novo PIN pessoal (mín. 4 dígitos):");if(n)rpc("admin_rep_pin",{p_pin:PIN,p_id:b.dataset.i,p_novo:n}).then(function(x){alert(x.ok?"PIN redefinido.":"Erro.")})}})})}
+function ta(){rpc("admin_versoes",{p_pin:PIN}).then(function(r){if(!r.ok)return;
+ $("mn").innerHTML='<div class="card x"><table><tr><th>Quando<th>Marca<th>Enviado por<th>Hash<th>Itens antes<th>Estado<th></tr>'+r.v.map(function(x){return"<tr><td>"+dt(x.em)+"<td>"+E(x.marca)+"<td>"+E(x.por)+"<td>"+E(x.hash)+"<td>"+x.itens+"<td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativa":"antiga")+"</span><td><button class='b rs' data-i='"+x.id+"'>Restaurar Versão Anterior</button>"}).join("")+'</table></div>';
+ Array.prototype.forEach.call(document.querySelectorAll(".rs"),function(b){b.onclick=function(){if(confirm("Restaurar o catálogo para antes deste upload?"))rpc("admin_restaurar",{p_pin:PIN,p_id:+b.dataset.i}).then(function(x){alert(x.ok?"Catálogo restaurado.":"Erro.");ta()})}})})}
+</script></body></html>
