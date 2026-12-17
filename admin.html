@@ -12,7 +12,7 @@ nav button.on,.b.pk{background:var(--pk);color:#fff;border-color:var(--pk)}main{
 input,select,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:10px;font:inherit;margin:3px 0}
 table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px}.x{overflow-x:auto}
 #lg{max-width:320px;margin:20vh auto;text-align:center}.err{color:#c0262d}.tag{font-size:11px;border-radius:6px;padding:2px 6px;background:#e8f7ee;color:#1b8a55}.tag.off{background:#fde8ea;color:#c0262d}
-.sw{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--ln)}.sw input{width:auto;margin:0;transform:scale(1.4)}</style></head><body>
+.sw{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--ln)}.sw input{width:auto;margin:0;transform:scale(1.4)}.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chip{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;white-space:nowrap;cursor:pointer}.chip.on{background:var(--pk);color:#fff;border-color:var(--pk)}.cap{display:block;font-size:12px;color:var(--mut);margin:0 0 9px;line-height:1.35}.b:disabled{opacity:.6}</style></head><body>
 <div id="lg" class="card"><h1>Painel Master</h1><input id="pin" type="password" inputmode="numeric" placeholder="master_pin" autocomplete="off"><button class="b pk" id="go" style="width:100%">Entrar</button><p class="err" id="er"></p></div>
 <div id="app" hidden><header><h1>Painel Executivo</h1><nav id="nv"></nav></header><main id="mn"></main></div>
 <script>
@@ -30,40 +30,84 @@ function tm(){function L(){rpc("admin_metricas",{p_pin:PIN}).then(function(r){if
  '<div class="card x"><b>Por representante</b><table><tr><th>Marca<th>Representante<th>Hoje<th>Mês</tr>'+r.reps.map(function(x){return"<tr><td>"+E(x.marca)+"<td>"+E(x.rep)+"<td>"+x.hoje+"<td>"+x.mes}).join("")+'</table></div>'+
  '<div class="card x"><b>Pedidos em tempo real</b> <span class="mu">(atualiza a cada 10 s)</span><table>'+r.feed.map(function(x){return"<tr><td>"+dt(x.em)+"<td>"+E(x.marca)+"<td>"+E(x.rep)+"<td>"+E(x.cliente)+"<td>"+E(x.total)}).join("")+'</table></div>'})}
  L();TM=setInterval(L,10000)}
-var MODULOS_SISTEMA={ /* para um módulo novo, basta acrescentar uma chave aqui (e usar MOD("chave") no site) */
- fast_pink:{nome:"Fast Pink",desc:"Banner, filtro e grades Fast Pink (lotes de pares)"},
- preco_medio:{nome:"Tabela de Preço Médio",desc:"Seletor de prazo (60/75/90) e textos de tabela nos pedidos"}};
-function modsHtml(m){var cur=m.modulos_json||{};return'<div class="mu" style="margin:8px 0 2px">Módulos da marca</div>'+Object.keys(MODULOS_SISTEMA).map(function(k){var d=MODULOS_SISTEMA[k];
- return'<label class="sw"><input type="checkbox" class="f-mod" data-k="'+k+'"'+(cur[k]===true?" checked":"")+'><span><b>'+E(d.nome)+'</b><br><small class="mu">'+E(d.desc)+'</small></span></label>'}).join("")+'<input type="hidden" class="f-modx" value="'+E(JSON.stringify(cur))+'">'}
+var MODULOS_SISTEMA={ /* novo módulo = nova chave aqui + MOD("chave") no site */
+ fast_pink:{nome:"Fast Pink",desc:"Banner, filtro e grades Fast Pink (lotes de pares)",
+  on:"Ligado: a loja mostra o banner e a barra Fast Pink e o filtro, e permite escolher grades Fast Pink no carrinho.",
+  off:"Desligado: tudo isso some e todas as grades aparecem como caixa normal."},
+ preco_medio:{nome:"Tabela de Preço Médio",desc:"Seletor de prazo e preço por prazo",
+  on:"Ligado: o cliente escolhe o prazo (à vista, 60, 75 ou 90), o preço muda conforme o prazo e a tabela aparece no pedido, PDF, e-mail e WhatsApp.",
+  off:"Desligado: preço único à vista, sem seletor de prazo e sem textos de tabela de preço."}};
+function modsHtml(m){var cur=m.modulos_json||{};return'<div class="mu" style="margin:10px 0 2px"><b>Módulos da marca</b></div>'+Object.keys(MODULOS_SISTEMA).map(function(k){var d=MODULOS_SISTEMA[k];
+ return'<label class="sw"><input type="checkbox" class="f-mod" data-k="'+k+'"'+(cur[k]===true?" checked":"")+'><span><b>'+E(d.nome)+'</b><br><small class="cap">'+E(d.on)+'<br>'+E(d.off)+'</small></span></label>'}).join("")+'<input type="hidden" class="f-modx" value="'+E(JSON.stringify(cur))+'">'}
 function mods(c){var o={};try{o=JSON.parse(c.querySelector(".f-modx").value)||{}}catch(e){}Array.prototype.forEach.call(c.querySelectorAll(".f-mod"),function(i){o[i.dataset.k]=i.checked});return o}
+/* utilitários */
+function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
+function chips(list,sel){return'<div class="chips">'+[""].concat(list).map(function(k){return'<button class="chip'+(k===sel?" on":"")+'" data-k="'+E(k)+'">'+(k?E(k):"Todas")+'</button>'}).join("")+'</div>'}
+function bindChips(fn){Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(b){b.onclick=function(){fn(b.dataset.k)}})}
+function copiar(t,b){var o=b.textContent,ok=function(){b.textContent="Copiado ✓";setTimeout(function(){b.textContent=o},1800)};try{navigator.clipboard.writeText(t).then(ok,function(){prompt("Copie o texto:",t)})}catch(e){prompt("Copie o texto:",t)}}
+/* ===== Marcas ===== */
 function tb(){rpc("admin_marcas",{p_pin:PIN}).then(function(r){if(!r.ok)return;
- var f=function(m){m=m||{};var id=m.slug||"nova";return'<div class="card" data-s="'+E(m.slug||"")+'"><b>'+E(m.nome_marca||"Nova marca")+'</b> '+(m.tem_molde?'<span class="tag">layout de PDF aprendido</span>':'<span class="tag off">layout de PDF não aprendido</span>')+
- '<input class="f-slug" placeholder="slug (ex: pampili)" value="'+E(m.slug)+'" '+(m.slug?"readonly":"")+'><input class="f-nome" placeholder="Nome da marca" value="'+E(m.nome_marca)+'"><input class="f-logo" placeholder="URL do logotipo" value="'+E(m.logo_url)+'">'+
- '<div class="g"><label class="mu">Cor primária<input class="f-c1" type="color" value="'+E(m.cor_primaria||"#d05d96")+'"></label><label class="mu">Cor secundária<input class="f-c2" type="color" value="'+E(m.cor_secundaria||"#fff2f8")+'"></label>'+
- '<label class="mu">Leitor de PDF<select class="f-ps"><option value="vendor"'+(m.parser_type=="vendor"?" selected":"")+'>VENDOR (regex local)</option><option value="universal_ia"'+(m.parser_type=="universal_ia"||m.parser_type=="gemini"?" selected":"")+'>Universal IA (Gemini)</option></select></label></div>'+
- '<input class="f-gr" placeholder="Regra de grade (caixa / unidade / fastpink)" value="'+E(m.regra_grade||"caixa")+'"><textarea class="f-cat" rows="2" placeholder=\'Categorias JSON [["T","Tênis"],["B","Bolsas"]]\'>'+E(JSON.stringify(m.categorias_json||[]))+'</textarea>'+
- '<textarea class="f-pz" rows="1" placeholder="Prazos JSON">'+E(JSON.stringify(m.prazos_json||["0","60","75","90"]))+'</textarea><textarea class="f-bn" rows="2" placeholder=\'Banners JSON [["https://.../b1.jpg",512,640]]\'>'+E(JSON.stringify(m.banners_json||[]))+'</textarea>'+
- modsHtml(m)+'<button class="b pk sv">Salvar</button> '+(m.slug?'<button class="b cv" data-s="'+E(m.slug)+'">Copiar Link de Convite</button> ':'')+(m.tem_molde?'<button class="b ml" data-s="'+E(m.slug)+'">Esquecer layout de PDF</button> ':'')+'<span class="mu ms"></span></div>'};
+ var cap=function(t){return'<small class="cap">'+t+'</small>'};
+ var f=function(m){m=m||{};return'<div class="card"><b>'+E(m.nome_marca||"Nova marca")+'</b> '+(m.slug?(m.tem_molde?'<span class="tag">layout de PDF aprendido</span>':'<span class="tag off">layout de PDF não aprendido</span>'):'')+
+ '<input class="f-slug" placeholder="slug (ex: democrata)" value="'+E(m.slug)+'" '+(m.slug?"readonly":"")+'>'+cap('Identificador da marca nos links (ex.: ?convite=democrata). Só letras minúsculas, números e hífen. Não muda depois de salvo.')+
+ '<input class="f-nome" placeholder="Nome da marca" value="'+E(m.nome_marca)+'">'+cap('Aparece no título da loja, na capa, nos e-mails e no nome do PDF do pedido.')+
+ '<input class="f-logo" placeholder="URL do logotipo" value="'+E(m.logo_url)+'">'+cap('Endereço (URL) da imagem do logotipo. Aparece no topo da loja e no e-mail do pedido.')+
+ '<div class="g"><label class="mu">Cor primária<input class="f-c1" type="color" value="'+E(m.cor_primaria||"#d05d96")+'"></label><label class="mu">Cor secundária<input class="f-c2" type="color" value="'+E(m.cor_secundaria||"#fff2f8")+'"></label></div>'+
+ cap('Primária: botões e destaques da loja. Secundária: fundos suaves e detalhes.')+
+ '<label class="mu">Leitor de PDF<select class="f-ps"><option value="vendor"'+(m.parser_type=="vendor"?" selected":"")+'>VENDOR (layout da Pampili)</option><option value="universal_ia"'+(m.parser_type=="universal_ia"||m.parser_type=="gemini"?" selected":"")+'>Universal IA (Gemini)</option></select></label>'+
+ cap('VENDOR: leitor instantâneo e sem custo, só para o layout da Pampili. Universal IA: a IA lê qualquer layout no 1º upload, aprende o formato e nos próximos usa o formato salvo (volta à IA se a fábrica mudar o layout).')+
+ '<input class="f-gr" placeholder="Regra de grade (caixa / unidade / fastpink)" value="'+E(m.regra_grade||"caixa")+'">'+cap('Reservado: hoje é só um registro de como a fábrica monta a grade. A loja ainda não muda de comportamento por este campo.')+
+ '<textarea class="f-cat" rows="2" placeholder=\'[["T","Tênis"],["B","Bolsas"]]\'>'+E(JSON.stringify(m.categorias_json||[]))+'</textarea>'+cap('Botões de filtro no topo do catálogo, no formato [["T","Tênis"],["B","Bolsas"]]. A letra precisa ser igual ao tipo (k) dos produtos. Vazio = categorias padrão da Pampili.')+
+ '<textarea class="f-pz" rows="1" placeholder="Prazos JSON">'+E(JSON.stringify(m.prazos_json||["0","60","75","90"]))+'</textarea>'+cap('Prazos aceitos, ex.: ["0","60","75","90"] (0 = à vista). Só vale com o módulo Tabela de Preço Médio ligado; hoje o site usa esta lista para validar o prazo guardado no aparelho do cliente.')+
+ '<textarea class="f-bn" rows="2" placeholder=\'[["https://.../b1.jpg",512,640]]\'>'+E(JSON.stringify(m.banners_json||[]))+'</textarea>'+cap('Imagens da capa da loja, no formato [["https://.../b1.jpg",512,640]] (endereço, largura, altura). Vazio = mantém os banners padrão do site.')+
+ modsHtml(m)+'<div style="margin-top:10px"><button class="b pk sv">Salvar</button> '+(m.slug?'<button class="b cv" data-s="'+E(m.slug)+'">Copiar Link de Convite</button> ':'')+(m.tem_molde?'<button class="b ml" data-s="'+E(m.slug)+'">Esquecer layout de PDF</button> ':'')+'<span class="mu ms"></span></div>'+
+ (m.slug?cap('Copiar Link de Convite: link para um novo representante criar o próprio perfil e link nesta marca.'):'')+'</div>'};
  $("mn").innerHTML=r.marcas.map(f).join("")+f();
  Array.prototype.forEach.call(document.querySelectorAll(".cv"),function(b){b.onclick=function(){var u=SITE+"?convite="+b.dataset.s;try{navigator.clipboard.writeText(u)}catch(e){prompt("Copie o link:",u)}b.textContent="Link copiado ✓"}});
  Array.prototype.forEach.call(document.querySelectorAll(".ml"),function(b){b.onclick=function(){if(confirm("Esquecer o layout aprendido? O próximo upload será lido pela IA e aprenderá de novo."))rpc("admin_molde_limpar",{p_pin:PIN,p_marca:b.dataset.s}).then(tb)}});
- Array.prototype.forEach.call(document.querySelectorAll(".sv"),function(b){b.onclick=function(){var c=b.closest(".card"),q=function(s){return c.querySelector(s).value},p;
-  try{p={slug:q(".f-slug"),nome_marca:q(".f-nome"),logo_url:q(".f-logo"),cor_primaria:q(".f-c1"),cor_secundaria:q(".f-c2"),parser_type:q(".f-ps"),regra_grade:q(".f-gr"),categorias_json:JSON.parse(q(".f-cat")),prazos_json:JSON.parse(q(".f-pz")),banners_json:JSON.parse(q(".f-bn")),modulos_json:mods(c)}}catch(e){c.querySelector(".ms").textContent="JSON inválido.";return}
-  if(!p.slug||!p.nome_marca){c.querySelector(".ms").textContent="Preencha slug e nome.";return}
-  rpc("admin_marca_salvar",{p_pin:PIN,p:p}).then(function(x){c.querySelector(".ms").textContent=x.ok?"Salvo.":"Erro ao salvar.";if(x.ok)setTimeout(tb,600)})}})})}
+ Array.prototype.forEach.call(document.querySelectorAll(".sv"),function(b){b.onclick=function(){var c=b.closest(".card"),q=function(s){return c.querySelector(s).value},p,ms=c.querySelector(".ms");
+  try{p={slug:q(".f-slug").toLowerCase().replace(/[^a-z0-9_-]/g,""),nome_marca:q(".f-nome"),logo_url:q(".f-logo"),cor_primaria:q(".f-c1"),cor_secundaria:q(".f-c2"),parser_type:q(".f-ps"),regra_grade:q(".f-gr"),categorias_json:JSON.parse(q(".f-cat")),prazos_json:JSON.parse(q(".f-pz")),banners_json:JSON.parse(q(".f-bn")),modulos_json:mods(c)}}catch(e){ms.textContent="JSON inválido (categorias, prazos ou banners).";return}
+  if(!p.slug||!p.nome_marca){ms.textContent="Preencha slug e nome.";return}
+  rpc("admin_marca_salvar",{p_pin:PIN,p:p}).then(function(x){ms.textContent=x.ok?"Salvo.":"Erro ao salvar.";if(x.ok)setTimeout(tb,600)})}})})}
+/* ===== Representantes (marca por marca) ===== */
+var RF="";
 function tr(){rpc("admin_reps",{p_pin:PIN}).then(function(r){if(!r.ok)return;
- $("mn").innerHTML='<div class="card x"><table><tr><th>Marca<th>Representante<th>Link<th>Acesso<th></tr>'+r.reps.map(function(x){var l=SITE+"?rep="+x.slug;
- return"<tr><td>"+E(x.marca)+"<td>"+E(x.nome)+"<td><a href='"+E(l)+"' target=_blank>abrir</a> · <a href='#' class=cp data-l='"+E(l)+"'>copiar</a><td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativo":"bloqueado")+"</span><td><button class='b tg' data-i='"+x.id+"' data-a='"+(x.ativo?0:1)+"'>"+(x.ativo?"Bloquear":"Ativar")+"</button> <button class='b rp' data-i='"+x.id+"'>Redefinir PIN</button>"}).join("")+'</table></div>';
- Array.prototype.forEach.call(document.querySelectorAll(".cp"),function(a){a.onclick=function(e){e.preventDefault();navigator.clipboard.writeText(a.dataset.l);a.textContent="copiado"}});
+ var ms=uniq(r.reps.map(function(x){return x.marca||"pampili"})).sort(),show=RF?[RF]:ms;
+ $("mn").innerHTML=chips(ms,RF)+show.map(function(mk){var L=r.reps.filter(function(x){return(x.marca||"pampili")===mk});
+ return'<div class="card x"><b>'+E(mk)+'</b> <span class="mu">'+L.length+' representante(s)</span><table><tr><th>Representante<th>Link<th>Acesso<th></tr>'+L.map(function(x){var l=SITE+"?rep="+x.slug;
+ return"<tr><td>"+E(x.nome)+"<td><a href='"+E(l)+"' target=_blank>abrir</a> · <a href='#' class=cp data-l='"+E(l)+"'>copiar</a><td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativo":"bloqueado")+"</span><td><button class='b tg' data-i='"+x.id+"' data-a='"+(x.ativo?0:1)+"'>"+(x.ativo?"Bloquear":"Ativar")+"</button> <button class='b rp' data-i='"+x.id+"'>Redefinir PIN</button>"}).join("")+'</table></div>'}).join("");
+ bindChips(function(k){RF=k;tr()});
+ Array.prototype.forEach.call(document.querySelectorAll(".cp"),function(a){a.onclick=function(e){e.preventDefault();try{navigator.clipboard.writeText(a.dataset.l)}catch(x){prompt("Copie o link:",a.dataset.l)}a.textContent="copiado"}});
  Array.prototype.forEach.call(document.querySelectorAll(".tg"),function(b){b.onclick=function(){rpc("admin_rep_ativo",{p_pin:PIN,p_id:b.dataset.i,p_ativo:b.dataset.a=="1"}).then(tr)}});
  Array.prototype.forEach.call(document.querySelectorAll(".rp"),function(b){b.onclick=function(){var n=prompt("Novo PIN pessoal (mín. 4 dígitos):");if(n)rpc("admin_rep_pin",{p_pin:PIN,p_id:b.dataset.i,p_novo:n}).then(function(x){alert(x.ok?"PIN redefinido.":"Erro.")})}})})}
-function ts(){rpc("admin_saude",{p_pin:PIN}).then(function(r){if(!r||!r.ok){$("mn").innerHTML='<div class="card err">Não consegui ler a saúde. Rode o multimarca.sql atualizado no Supabase.</div>';return}
- var f=r.funcoes,ruim=Object.keys(f).filter(function(k){return!f[k]}),ok=function(b){return'<span class="tag'+(b?'':' off')+'">'+(b?'OK':'PROBLEMA')+'</span>'};
- $("mn").innerHTML='<div class="card"><b>Funções do banco</b> '+ok(!ruim.length)+(ruim.length?'<p class="err">Faltando: '+ruim.map(E).join(", ")+'</p>':'')+'</div>'+
+/* ===== Saúde: raio-X por representante + e-mails com suporte em 1 clique ===== */
+var SF="";
+function ts(){Promise.all([rpc("admin_saude",{p_pin:PIN}),rpc("admin_saude_reps",{p_pin:PIN}),rpc("admin_emails",{p_pin:PIN})]).then(function(a){var r=a[0],rp=a[1],em=a[2];
+ if(!r||!r.ok||!rp||!rp.ok||!em||!em.ok){$("mn").innerHTML='<div class="card err">Não consegui ler a saúde. Rode o multimarca.sql atualizado no Supabase.</div>';return}
+ var f=r.funcoes,ruim=Object.keys(f).filter(function(k){return!f[k]}),ok=function(b){return'<span class="tag'+(b?'':' off')+'">'+(b?'OK':'PROBLEMA')+'</span>'},
+ marcas=uniq(rp.reps.map(function(x){return x.marca})).sort(),L=rp.reps.filter(function(x){return!SF||x.marca===SF});
+ var repBy={};rp.reps.forEach(function(x){repBy[x.slug]=x});
+ $("mn").innerHTML='<div class="card"><b>Funções do banco</b> '+ok(!ruim.length)+(ruim.length?'<p class="err">Faltando: '+ruim.map(E).join(", ")+'</p>':'')+' <span class="mu">· versão do banco '+E(r.schema)+'</span></div>'+
  '<div class="card x"><b>Catálogo por marca</b><table><tr><th>Marca<th>Produtos<th>Estado</tr>'+r.catalogo.map(function(c){return'<tr><td>'+E(c.marca)+'<td>'+(c.produtos==null?"-":c.produtos)+'<td>'+(c.erro?'<span class="err">'+E(c.erro)+'</span>':ok(c.produtos>0))}).join("")+'</table></div>'+
- '<div class="card x"><b>Últimos e-mails de pedido</b><table><tr><th>Quando<th>Estado<th>Erro</tr>'+r.emails.map(function(e){return'<tr><td>'+dt(e.em)+'<td>'+E(e.status)+'<td class="err">'+E(e.erro)}).join("")+'</table></div>'+
- '<div class="card"><b>Representantes</b><br>Total: '+r.reps.total+' · sem e-mail: '+r.reps.sem_email+' · PIN ainda não protegido: '+r.reps.sem_pin_hash+' · bloqueados: '+r.reps.bloqueados+'</div><p class="mu">Versão do banco: '+E(r.schema)+'</p>'})}
+ '<div class="card x"><b>Saúde por representante</b>'+chips(marcas,SF)+'<table><tr><th>Marca<th>Representante<th>E-mail<th>PIN<th>Último pedido<th>Envio do e-mail</tr>'+L.map(function(x){
+  return'<tr><td>'+E(x.marca)+'<td>'+E(x.nome)+'<td>'+(x.email_ok?'<span class="tag">ok</span> '+E(x.email):'<span class="tag off">sem Gmail</span>')+
+  '<td>'+(!x.ativo?'<span class="tag off">bloqueado</span>':x.pin_ok?'<span class="tag">protegido</span>':'<span class="tag off">será protegido no 1º login</span>')+
+  '<td>'+(x.ultimo_pedido?dt(x.ultimo_pedido):'—')+'<td>'+(x.ultimo_pedido?E(x.ultimo_status)+(x.ultimo_erro?' <span class="err">'+E(x.ultimo_erro)+'</span>':''):'—')}).join("")+'</table></div>'+
+ '<div class="card x"><b>Últimos pedidos e e-mails</b> <span class="mu">(“Reenviar Gmail” marca como pendente; o envio automático tenta em até 1 minuto)</span><table><tr><th>Quando<th>Marca<th>Representante<th>Cliente<th>Estado<th>Erro<th></tr>'+em.v.map(function(e,i){
+  return'<tr><td>'+dt(e.em)+'<td>'+E(e.marca)+'<td>'+E(e.rep)+'<td>'+E(e.cliente)+'<td>'+E(e.status)+'<td class="err">'+E(e.erro)+'<td><button class="b rs2" data-i="'+i+'">Reenviar Gmail</button> <button class="b cp2" data-i="'+i+'">Copiar Erro para o Claude</button>'}).join("")+'</table></div>';
+ bindChips(function(k){SF=k;ts()});
+ Array.prototype.forEach.call(document.querySelectorAll(".rs2"),function(b){b.onclick=function(){var e=em.v[+b.dataset.i];b.disabled=true;rpc("admin_reenviar_email",{p_pin:PIN,p_id:e.id}).then(function(x){b.textContent=x&&x.ok?"Marcado ✓":"Erro";setTimeout(ts,1500)})}});
+ Array.prototype.forEach.call(document.querySelectorAll(".cp2"),function(b){b.onclick=function(){var e=em.v[+b.dataset.i],p=repBy[e.rep_slug]||{};
+  copiar(["DIAGNÓSTICO (Painel Master) — e-mail de pedido","Pedido: "+e.id,"Data: "+dt(e.em),"Marca: "+e.marca,"Representante: "+e.rep+" ("+e.rep_slug+")","Cliente: "+e.cliente,
+   "Estado do e-mail: "+e.status+(e.enviado_em?" (enviado em "+dt(e.enviado_em)+")":""),"Erro registrado: "+(e.erro||"(nenhum)"),
+   "Gmail cadastrado do representante: "+(p.email_ok?"sim ("+p.email+")":"NÃO"),"PIN do representante: "+(p.ativo===false?"bloqueado":p.pin_ok?"protegido":"ainda não protegido"),
+   "Funções do banco faltando: "+(ruim.length?ruim.join(", "):"nenhuma"),"Versão do banco: "+r.schema,
+   "Peço: explique a causa provável e diga exatamente o que corrigir, sem alterar o resto do sistema."].join("\n"),b)}})})}
+/* ===== Auditoria de PDFs (marca por marca) ===== */
 function ta(){rpc("admin_versoes",{p_pin:PIN}).then(function(r){if(!r.ok)return;
- $("mn").innerHTML='<div class="card x"><table><tr><th>Quando<th>Marca<th>Enviado por<th>Hash<th>Itens antes<th>Estado<th></tr>'+r.v.map(function(x){return"<tr><td>"+dt(x.em)+"<td>"+E(x.marca)+"<td>"+E(x.por)+"<td>"+E(x.hash)+"<td>"+x.itens+"<td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativa":"antiga")+"</span><td><button class='b rs' data-i='"+x.id+"'>Restaurar Versão Anterior</button>"}).join("")+'</table></div>';
- Array.prototype.forEach.call(document.querySelectorAll(".rs"),function(b){b.onclick=function(){if(confirm("Restaurar o catálogo para antes deste upload?"))rpc("admin_restaurar",{p_pin:PIN,p_id:+b.dataset.i}).then(function(x){alert(x.ok?"Catálogo restaurado.":"Erro.");ta()})}})})}
+ var ms=uniq(r.v.map(function(x){return x.marca})).sort();
+ $("mn").innerHTML=(ms.length?'':'<div class="card mu">Nenhum upload de PDF registrado ainda.</div>')+ms.map(function(mk){var L=r.v.filter(function(x){return x.marca===mk});
+ return'<div class="card x"><b>'+E(mk)+'</b> <span class="mu">'+L.length+' upload(s) · “Restaurar Versão Anterior” volta o catálogo desta marca para o estado ANTES do upload da linha</span><table><tr><th>Quando<th>Enviado por<th>Hash<th>Itens antes<th>Estado<th></tr>'+L.map(function(x){
+  return"<tr><td>"+dt(x.em)+"<td>"+E(x.por)+"<td>"+E(x.hash)+"<td>"+x.itens+"<td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativa":"antiga")+"</span><td><button class='b rs' data-i='"+x.id+"' data-m='"+E(mk)+"'>Restaurar Versão Anterior</button>"}).join("")+'</table></div>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".rs"),function(b){b.onclick=function(){if(confirm("Restaurar o catálogo de "+b.dataset.m+" para antes deste upload?"))rpc("admin_restaurar",{p_pin:PIN,p_id:+b.dataset.i}).then(function(x){alert(x.ok?"Catálogo restaurado.":"Erro.");ta()})}})})}
 </script></body></html>
