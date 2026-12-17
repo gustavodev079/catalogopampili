@@ -1129,7 +1129,7 @@ function prox(){if(k>=lotes.length)return rpc("publicar_marca_fim",{p_rep:SLUG,p
 var lt=lotes[k];prog(88,"Enviando ao servidor ("+(k+1)+" de "+lotes.length+")...");
 return comTentativas(function(){return rpc("publicar_marca_lote",{p_rep:SLUG,p_pin:o.code,p_sess:sess,p_inicio:lt.ini,p_produtos:lt.p})},3).then(function(r){if(!r||!r.ok)return r;k++;return prox()})}
 return prox()}
-function catRemoto(){return rpc("catalogo_marca",{p_marca:MARCA,p_rep:SLUG})}
+function catRemoto(){return rpc("catalogo_marca",{p_marca:MARCA,p_rep:SLUG}).then(function(r){if(r&&r.ok)return r;throw 0}).catch(function(){if(MARCA&&MARCA!=="pampili")return{ok:false,erro:"catalogo"};return rpc("catalogo_publico",{})})}
 /* e-mail do pedido: o site só avisa o Apps Script com o número do pedido (leve, vai mesmo se a página fechar).
    O Apps Script busca o PDF no Supabase e envia. Fila no aparelho com novas tentativas; o Apps Script ainda reenvia pendências sozinho. */
 function eq(){return LG.get("pp_emailq",[])}
