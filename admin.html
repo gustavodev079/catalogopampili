@@ -21,9 +21,9 @@ var $=function(i){return document.getElementById(i)},E=function(s){return String
 function rpc(f,a){return fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a)}).then(function(r){return r.json()})}
 function dt(s){var d=new Date(s);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
 $("go").onclick=function(){PIN=$("pin").value;rpc("admin_login",{p_pin:PIN}).then(function(r){if(r&&r.ok){$("lg").hidden=true;$("app").hidden=false;show("m")}else $("er").textContent="PIN incorreto."})};
-var TABS={m:"Movimentação",b:"Marcas",r:"Representantes",a:"Auditoria de PDFs"};
+var TABS={m:"Movimentação",b:"Marcas",r:"Representantes",a:"Auditoria de PDFs",s:"Saúde"};
 function show(t){TAB=t;clearInterval(TM);$("nv").innerHTML=Object.keys(TABS).map(function(k){return'<button class="'+(k==t?"on":"")+'" data-t="'+k+'">'+TABS[k]+'</button>'}).join("");
- Array.prototype.forEach.call($("nv").children,function(b){b.onclick=function(){show(b.dataset.t)}});({m:tm,b:tb,r:tr,a:ta})[t]()}
+ Array.prototype.forEach.call($("nv").children,function(b){b.onclick=function(){show(b.dataset.t)}});({m:tm,b:tb,r:tr,a:ta,s:ts})[t]()}
 function tm(){function L(){rpc("admin_metricas",{p_pin:PIN}).then(function(r){if(!r.ok||TAB!="m")return;var h=0,me=0,pr=0;r.marcas.forEach(function(x){h+=x.hoje;me+=x.mes;pr+=x.pares_mes});
  $("mn").innerHTML='<div class="g"><div class="card"><div class="n">'+h+'</div><span class="mu">pedidos hoje</span></div><div class="card"><div class="n">'+me+'</div><span class="mu">pedidos no mês</span></div><div class="card"><div class="n">'+pr+'</div><span class="mu">pares no mês</span></div></div>'+
  '<div class="card x"><b>Por marca</b><table><tr><th>Marca<th>Hoje<th>Mês<th>Pares</tr>'+r.marcas.map(function(x){return"<tr><td>"+E(x.marca)+"<td>"+x.hoje+"<td>"+x.mes+"<td>"+x.pares_mes}).join("")+'</table></div>'+
@@ -57,6 +57,12 @@ function tr(){rpc("admin_reps",{p_pin:PIN}).then(function(r){if(!r.ok)return;
  Array.prototype.forEach.call(document.querySelectorAll(".cp"),function(a){a.onclick=function(e){e.preventDefault();navigator.clipboard.writeText(a.dataset.l);a.textContent="copiado"}});
  Array.prototype.forEach.call(document.querySelectorAll(".tg"),function(b){b.onclick=function(){rpc("admin_rep_ativo",{p_pin:PIN,p_id:b.dataset.i,p_ativo:b.dataset.a=="1"}).then(tr)}});
  Array.prototype.forEach.call(document.querySelectorAll(".rp"),function(b){b.onclick=function(){var n=prompt("Novo PIN pessoal (mín. 4 dígitos):");if(n)rpc("admin_rep_pin",{p_pin:PIN,p_id:b.dataset.i,p_novo:n}).then(function(x){alert(x.ok?"PIN redefinido.":"Erro.")})}})})}
+function ts(){rpc("admin_saude",{p_pin:PIN}).then(function(r){if(!r||!r.ok){$("mn").innerHTML='<div class="card err">Não consegui ler a saúde. Rode o multimarca.sql atualizado no Supabase.</div>';return}
+ var f=r.funcoes,ruim=Object.keys(f).filter(function(k){return!f[k]}),ok=function(b){return'<span class="tag'+(b?'':' off')+'">'+(b?'OK':'PROBLEMA')+'</span>'};
+ $("mn").innerHTML='<div class="card"><b>Funções do banco</b> '+ok(!ruim.length)+(ruim.length?'<p class="err">Faltando: '+ruim.map(E).join(", ")+'</p>':'')+'</div>'+
+ '<div class="card x"><b>Catálogo por marca</b><table><tr><th>Marca<th>Produtos<th>Estado</tr>'+r.catalogo.map(function(c){return'<tr><td>'+E(c.marca)+'<td>'+(c.produtos==null?"-":c.produtos)+'<td>'+(c.erro?'<span class="err">'+E(c.erro)+'</span>':ok(c.produtos>0))}).join("")+'</table></div>'+
+ '<div class="card x"><b>Últimos e-mails de pedido</b><table><tr><th>Quando<th>Estado<th>Erro</tr>'+r.emails.map(function(e){return'<tr><td>'+dt(e.em)+'<td>'+E(e.status)+'<td class="err">'+E(e.erro)}).join("")+'</table></div>'+
+ '<div class="card"><b>Representantes</b><br>Total: '+r.reps.total+' · sem e-mail: '+r.reps.sem_email+' · PIN ainda não protegido: '+r.reps.sem_pin_hash+' · bloqueados: '+r.reps.bloqueados+'</div><p class="mu">Versão do banco: '+E(r.schema)+'</p>'})}
 function ta(){rpc("admin_versoes",{p_pin:PIN}).then(function(r){if(!r.ok)return;
  $("mn").innerHTML='<div class="card x"><table><tr><th>Quando<th>Marca<th>Enviado por<th>Hash<th>Itens antes<th>Estado<th></tr>'+r.v.map(function(x){return"<tr><td>"+dt(x.em)+"<td>"+E(x.marca)+"<td>"+E(x.por)+"<td>"+E(x.hash)+"<td>"+x.itens+"<td><span class='tag "+(x.ativo?"":"off")+"'>"+(x.ativo?"ativa":"antiga")+"</span><td><button class='b rs' data-i='"+x.id+"'>Restaurar Versão Anterior</button>"}).join("")+'</table></div>';
  Array.prototype.forEach.call(document.querySelectorAll(".rs"),function(b){b.onclick=function(){if(confirm("Restaurar o catálogo para antes deste upload?"))rpc("admin_restaurar",{p_pin:PIN,p_id:+b.dataset.i}).then(function(x){alert(x.ok?"Catálogo restaurado.":"Erro.");ta()})}})})}
