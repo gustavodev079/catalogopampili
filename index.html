@@ -829,7 +829,7 @@ button:not(.cd){-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter
 #cvd .cvh{display:block;margin-top:5px;font-size:12px;color:#8a7480;word-break:break-all}#cvd .cvp{display:flex;align-items:center;gap:14px}
 #cvd .cvc{position:relative;flex:0 0 72px;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#f6e9ef;border:2px solid #f0dde5;display:flex;align-items:center;justify-content:center}
 #cvd .cvc svg{width:34px;height:34px;fill:none;stroke:#b79aa8;stroke-width:1.6}#cvd .cvc.on svg{display:none}#cvd .cvc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cvd .cvb{display:inline-block;padding:10px 14px;border:1px solid #f0dde5;border-radius:10px;background:#fff;font-size:14px;cursor:pointer}#cvd .go{width:100%;margin-top:4px}</style></head><body>
+#cvd .cvb{display:inline-block;padding:10px 14px;border:1px solid #f0dde5;border-radius:10px;background:#fff;font-size:14px;cursor:pointer}#cvd .go{width:100%;margin-top:4px}</style><style>#updb,#prfb,#bell{display:none!important}.isrep #updb,.isrep #prfb,.isrep #bell{display:grid!important}</style></head><body>
 <header class="hero" id="top">
 <div class="hbar"><div class="hw"><div class="tl">
 <span class="brand"><img class="logo" src="logo.png" alt="Pampili" onerror="logoFb(this)"><span class="bt">Pampili</span></span>
@@ -910,6 +910,7 @@ function NMARCA(){return(marcaAtual&&marcaAtual.nome_marca)||"Pampili"}
 function modsAplicar(){var r=document.documentElement.classList;r.toggle("mod-nofp",!MOD("fast_pink"));r.toggle("mod-nopm",!MOD("preco_medio"));if(!MOD("fast_pink")){FPV=false;FPALL=false}}
 var QS=new URLSearchParams(location.search),MARCA=(QS.get("convite")||QS.get("marca")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,60),NOVO=!!QS.get("convite")&&!QS.get("rep"),MCFG=null,PMODE="",VERS=0,SLOTH={};
 if(QS.get("admin")==="master"){location.replace("admin.html")}
+function CRED(){return RPIN||LS.get("rtok","")}
 function MK(){return(MCFG&&MCFG.slug)||MARCA}
 function SETH(){return Object.keys(SLOT||{}).filter(function(x){return SLOTH[x]}).sort().map(function(x){return SLOTH[x]}).join("+")}
 function fileSha(f){return f.arrayBuffer().then(function(b){return crypto.subtle.digest("SHA-256",b)}).then(function(d){return Array.prototype.map.call(new Uint8Array(d),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
@@ -964,10 +965,10 @@ it.key=skey(it);return it});
 if(!items.length){prog(null);return bad("A IA não encontrou produtos válidos neste PDF.")}
 SLOT[t]={name:file.name,items:items,stat:{prod:items.length,tg:0,keep:0,gt5:0,mix:0,sempreco:sp},emissao:j.emissao||""};LASTB=t==="bota";var sn=$("sn-"+t);if(sn)sn.textContent=file.name;return render()})}).catch(function(e){prog(null);bad(e&&e.message==="pin"?"PIN da marca recusado pelo leitor de IA.":"Não foi possível ler este PDF com a IA agora. Tente de novo; o estoque atual foi mantido.")})}
 var RPIN="";
-function abrirPerfil(){var d=$("pfd");if(!d){document.body.insertAdjacentHTML("beforeend",'<dialog id="pfd" class="ob" style="max-width:420px;width:92vw"><div class="oh st"><h2>Editar meu perfil</h2><button class="xs" data-c="pfd" aria-label="Fechar">✕</button></div><input class="fi2" id="pf1" placeholder="Nome"><input class="fi2" id="pf2" inputmode="tel" placeholder="WhatsApp com DDD"><input class="fi2" id="pf3" type="email" placeholder="E-mail dos pedidos (vazio = manter)"><label class="mu">Foto <input id="pf4" type="file" accept="image/*"></label><p class="er" id="pfe" hidden></p><button class="go" id="pfk">Salvar</button></dialog>');d=$("pfd");d.querySelector(".xs").onclick=function(){d.close()};
-$("pfk").onclick=function(){var f=$("pf4").files[0],go=function(url){rpc("rep_editar_perfil",{p_slug:REP.slug,p_pin:RPIN,p_nome:$("pf1").value,p_whatsapp:$("pf2").value,p_email:$("pf3").value,p_foto:url||""}).then(function(r){var e=$("pfe");if(r&&r.ok){REP.nome=$("pf1").value||REP.nome;REP.whatsapp=($("pf2").value.replace(/\D/g,""))||REP.whatsapp;if(url)REP.foto=url;LS.set("pp_rep",REP);setRep();d.close()}else{e.hidden=false;e.textContent="Não foi possível salvar. Entre de novo com seu PIN."}})};
+function abrirPerfil(){var d=$("pfd");if(!d){document.body.insertAdjacentHTML("beforeend",'<dialog id="pfd" class="ob" style="max-width:420px;width:92vw"><div class="oh st"><h2>Editar meu perfil</h2><button class="xs" data-c="pfd" aria-label="Fechar">✕</button></div><input class="fi2" id="pf1" placeholder="Nome"><input class="fi2" id="pf2" inputmode="tel" placeholder="WhatsApp com DDD"><input class="fi2" id="pf3" type="email" placeholder="Gmail para receber os pedidos"><label class="mu">Foto <input id="pf4" type="file" accept="image/*"></label><p class="er" id="pfe" hidden></p><button class="go" id="pfk">Salvar</button></dialog>');d=$("pfd");d.querySelector(".xs").onclick=function(){d.close()};
+$("pfk").onclick=function(){var f=$("pf4").files[0],go=function(url){rpc("rep_editar_perfil",{p_slug:REP.slug,p_pin:CRED(),p_nome:$("pf1").value,p_whatsapp:$("pf2").value,p_email:$("pf3").value,p_foto:url||""}).then(function(r){var e=$("pfe");if(r&&r.ok){REP.nome=$("pf1").value||REP.nome;REP.whatsapp=($("pf2").value.replace(/\D/g,""))||REP.whatsapp;if(url)REP.foto=url;LS.set("pp_rep",REP);setRep();d.close();try{MSG("<b>Perfil salvo.</b>")}catch(x){}}else{e.hidden=false;e.textContent=r&&r.erro==="email"?"E-mail inválido. Confira o endereço.":"Não foi possível salvar. Toque no ícone de perfil do topo e digite seu PIN de novo."}})};
 if(!f)return go("");var im=new Image();im.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,256/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);go(c.toDataURL("image/jpeg",.8))};im.src=URL.createObjectURL(f)}}
-$("pf1").value=REP.nome||"";$("pf2").value=REP.whatsapp||"";$("pf3").value="";$("pf4").value="";$("pfe").hidden=true;d.showModal()}
+$("pf1").value=REP.nome||"";$("pf2").value=REP.whatsapp||"";$("pf3").value="";rpc("rep_perfil",{p_slug:REP.slug,p_pin:CRED()}).then(function(r){if(r&&r.ok){$("pf1").value=r.nome||"";$("pf2").value=r.whatsapp||"";$("pf3").value=r.email||""}}).catch(function(){});$("pf4").value="";$("pfe").hidden=true;d.showModal()}
 var NS="pp"+(SLUG||"x")+":",CAT=null,RCODE="";
 var $=function(i){return document.getElementById(i)};
 var LS={get:function(k,d){try{var v=localStorage.getItem(NS+k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true}catch(e){return false}},del:function(k){try{localStorage.removeItem(NS+k)}catch(e){}}};
@@ -1246,7 +1247,7 @@ function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s
 function metaTxt(){return CAT&&CAT.ts?"Catálogo publicado em "+dt(CAT.ts)+": "+plural(P.length,"modelo ativo","modelos ativos")+".":"Nenhum catálogo publicado ainda."}
 function drawMeta(){$("fm").textContent=CAT&&CAT.ts?"Estoque atualizado em "+dt(CAT.ts):""}
 $("prfb").onclick=abrirPerfil;
-$("updb").onclick=function(){if(RPIN){enterMaster(RPIN);return}PMODE="upd";$("pn").querySelector("h2").textContent="Confirme seu PIN";$("pi").value="";$("per").hidden=true;$("pn").showModal();$("pi").focus()};
+$("updb").onclick=function(){if(CRED()){enterMaster(CRED());return}PMODE="upd";$("pn").querySelector("h2").textContent="Confirme seu PIN";$("pi").value="";$("per").hidden=true;$("pn").showModal();$("pi").focus()};
 $("adm").onclick=function(){PMODE="";$("pn").querySelector("h2").textContent="Acesso por PIN";$("pi").value="";$("per").hidden=true;$("pn").showModal();$("pi").focus()};
 function enter(){var v=$("pi").value.trim();if(!v)return;var bt=$("pok");if(bt.disabled)return;bt.disabled=true;
 if(PMODE==="upd"){rpc("identificar_pin_v2",{p_slug:SLUG,p_pin:v}).then(function(r){bt.disabled=false;if(r&&r.ok&&r.papel==="rep"){RPIN=v;$("pn").close();enterMaster(v)}else if(r&&r.ok&&r.papel==="master"){location.href="admin.html"}else{$("per").textContent=(r&&r.erro==="bloqueado")?"Muitas tentativas. Tente de novo em alguns minutos.":"PIN incorreto.";$("per").hidden=false}}).catch(function(){bt.disabled=false});return}
@@ -1435,7 +1436,7 @@ LS.del("pp_th");drawHc();drawCats();drawBanner();iniciar();
     BUSY = true;
     api({ a: "novos", tok: tok() }).then(function (r) {
       BUSY = false;
-      if (r && r.ok) { LIST = r.l || []; pintar(); if ($("bd").open && !DRAG && !OPEN) desenhar(); }
+      if (r && r.ok) { mostrar(true); LIST = r.l || []; pintar(); if ($("bd").open && !DRAG && !OPEN) desenhar(); }
       else if (r && r.erro === "token") { LS.set("rtok", ""); mostrar(false); }
     }).catch(function () { BUSY = false; });
   }
@@ -1690,7 +1691,7 @@ LS.del("pp_th");drawHc();drawCats();drawBanner();iniciar();
   $("bd").addEventListener("close", function () { OPEN = null; DRAG = null; });
   $("bo").addEventListener("click", function (e) { if (e.target === this) this.close(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { carregar(); } ciclo(); });
-  if (tok()) { mostrar(true); carregar(); ciclo(); }
+  if (tok()) { carregar(); ciclo(); }
 })();
 
 /* ---------- aviso da tabela de preço ao adicionar o primeiro produto ao carrinho ---------- */
