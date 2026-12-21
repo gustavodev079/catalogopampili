@@ -868,6 +868,8 @@ button:not(.cd){-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter
 #pnd .pn-cli{border-top:1px solid #f0dde5;padding:12px 0;display:flex;flex-direction:column;gap:6px}#pnd .pn-cl2>.pn-cli:first-child{border-top:0}
 #pnd .pn-cn{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;align-items:baseline}#pnd .pn-cn b{font-size:16px}#pnd .pn-cn span{font-size:13px;color:#8a7480;font-variant-numeric:tabular-nums}
 #pnd .pn-ci{background:#fff8fb;border:1px solid #f0dde5;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:3px}#pnd .pn-ci a{color:var(--pk,#d05d96);font-weight:700}
+#pnd .pn-hs summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--pk,#d05d96);padding:4px 0}#pnd .pn-hs[open] summary{margin-bottom:2px}
+#pnd .pn-hr{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;padding:7px 0;border-top:1px solid #f0dde5;font-size:13px;color:#6f5c68}#pnd .pn-hr b{color:#2a1d26;text-align:right;font-variant-numeric:tabular-nums}
 #pnd .pn-cs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#6f5c68}
 .mod-nofp #fpsec,.mod-nofp #fpbar,.mod-nofp #fpb{display:none!important}.mod-nopm #pzt,.mod-nopm #pzb,.mod-nopm .pzw,.mod-nopm a[href="#pzt"],.mod-nopm #tp{display:none!important}
 #updb,#prfb,#bell{display:none!important}.isrep #updb,.isrep #prfb,.isrep #bell{display:grid!important}
@@ -1068,6 +1070,7 @@ function cnpjInfoHtml(d){if(!d)return'<span class="pn-m">Não encontrei os dados
   (d.sit?'<span><span class="pn-chip '+(ativa?"up":"dn")+'">'+esc(d.sit)+"</span></span>":"")+(d.cnae?'<span class="pn-m">'+esc(d.cnae)+"</span>":"")}
 function pnCnpjs(root,lista){var i=0;(function prox(){if(i>=lista.length)return;var c=lista[i++],el=root.querySelector('[data-cnpj="'+c+'"]');
  cnpjBuscar(c).then(function(r){if(el)el.innerHTML=cnpjInfoHtml(r.d);setTimeout(prox,r.cache?0:350)})})()}
+function pnHist(c){var l=c.historico||[];if(!l.length)return"";return'<details class="pn-hs"><summary>Histórico de pedidos ('+l.length+")</summary>"+l.map(function(p){return'<div class="pn-hr"><span>'+fmtD(p.em)+"</span><span>"+(+p.pares?p.pares+" pares":"")+"</span><b>"+fmtR(p.valor)+"</b></div>"}).join("")+"</details>"}
 function pintarPainel(){var r=PN,k=r.kpi,m=r.mensal,h="",cnpjs=[];
  if(!m||m.length<24){$("pnb").innerHTML='<p class="pn-m">Atualize o banco de dados (função rep_painel) para ver os gráficos.</p>';return}
  var sv=pnSerie(m,"valor"),sn=pnSerie(m,"n");
@@ -1076,7 +1079,7 @@ function pintarPainel(){var r=PN,k=r.kpi,m=r.mensal,h="",cnpjs=[];
  h+='<div class="pn-two">'+pnCardHtml("rec",m)+pnCardHtml("ped",m)+"</div>";
  h+='<div class="pn-card"><p class="pn-t">Meus clientes</p>'+(r.clientes.length?'<div class="pn-cl2">'+r.clientes.map(function(c){var cn=String(c.cnpj||"").replace(/\D/g,""),info="";
   if(!cn)info='<span class="pn-m">Sem CNPJ informado no pedido.</span>';else if(!cnpjOk(cn))info='<span class="pn-m">CNPJ informado parece inválido.</span>';else{cnpjs.push(cn);info='<span class="pn-m">Buscando dados do CNPJ…</span>'}
-  return'<div class="pn-cli"><div class="pn-cn"><b>'+esc(c.nome)+"</b>"+(cn?"<span>"+cnpjFmt(cn)+"</span>":"")+"</div>"+(c.tel?'<p class="pn-m">'+esc(c.tel)+"</p>":"")+'<div class="pn-ci"'+(cn&&cnpjOk(cn)?' data-cnpj="'+cn+'"':"")+">"+info+'</div><div class="pn-cs"><span>'+c.pedidos+" pedido(s)</span><span>"+fmtR(c.valor)+"</span><span>Último: "+fmtD(c.ultimo)+"</span></div></div>"}).join("")+"</div>":'<p class="pn-m">Nenhum pedido ainda.</p>')+"</div>";
+  return'<div class="pn-cli"><div class="pn-cn"><b>'+esc(c.nome)+"</b>"+(cn?"<span>"+cnpjFmt(cn)+"</span>":"")+"</div>"+(c.tel?'<p class="pn-m">'+esc(c.tel)+"</p>":"")+'<div class="pn-ci"'+(cn&&cnpjOk(cn)?' data-cnpj="'+cn+'"':"")+">"+info+'</div><div class="pn-cs"><span>'+c.pedidos+" pedido(s)</span><span>"+fmtR(c.valor)+"</span><span>Último: "+fmtD(c.ultimo)+"</span></div>"+pnHist(c)+"</div>"}).join("")+"</div>":'<p class="pn-m">Nenhum pedido ainda.</p>')+"</div>";
  var b=$("pnb");b.innerHTML=h;pnStatsBind(b,m);pnCardBind(b,"rec",m);pnCardBind(b,"ped",m);
  Array.prototype.forEach.call(b.querySelectorAll(".pn-info"),function(x){x.onclick=function(){var p=x.closest(".pn-fc").querySelector(".pn-hint");p.hidden=!p.hidden}});
  pnCnpjs(b,cnpjs)}
