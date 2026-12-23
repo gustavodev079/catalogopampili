@@ -875,6 +875,19 @@ button:not(.cd){-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter
 .pn-ja{background:#e6f6ec;border-left:4px solid #1f9d57;color:#1b6b43;border-radius:8px;padding:8px 10px;font-size:13px}
 .pn-lead.feito{opacity:.65}
 .pn-foco{background:#e6f6ec}
+.pn-bar{height:10px;border-radius:99px;background:#f6e9ef;overflow:hidden;margin:4px 0 6px}
+.pn-bar i{display:block;height:100%;width:10%;background:var(--pk,#d05d96);transition:width .5s linear}
+#pnp{padding-bottom:72px}
+#pnd #ppFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;border-radius:999px;min-height:52px;box-shadow:0 6px 18px rgba(60,30,50,.28)}
+#ppGav{width:min(100%,520px);max-width:100%;max-height:82vh;margin:auto auto 0;border-radius:22px 22px 0 0;background:#fff;color:#2a1d26;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.pn-gh{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 0;z-index:1}
+.pn-gh button{width:44px;height:44px;border-radius:50%;border:1px solid #f0dde5;background:#fff;color:#2a1d26;font-size:18px;cursor:pointer}
+#ppBusca{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #f0dde5;border-radius:14px}
+#ppW .pn-cli{padding:12px 0;border-top:1px solid #f0dde5}
+#ppW .pn-cli[hidden]{display:none}
+.pn-claro .pn-btn:not(.alt):not(.wa),.pn-claro .pn-ch[aria-pressed=true],#pnd .pn-claro #ppFab,#pnd .pn-claro #ppB{color:#4a1f33!important}
+.pn-claro .pn-btn.alt{color:#8a3a5c}
+#ppGav [data-rm]{color:#8a3a5c;border-color:#d9a3ba}
 .pn-chs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .pn-ch{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #f0dde5;background:#fff;color:#2a1d26;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pn-ch[aria-pressed=true]{background:var(--pk,#d05d96);border-color:var(--pk,#d05d96);color:#fff}
@@ -1105,7 +1118,7 @@ var PCATS=[["todos_calcados","Todas de Calçados"],["calcados_infantis","Calçad
 function pnChips(id,l,sel){return'<div class="pn-chs" id="'+id+'">'+l.map(function(x){return'<button type="button" class="pn-ch" data-v="'+x[0]+'" aria-pressed="'+(x[0]===sel)+'">'+x[1]+"</button>"}).join("")+"</div>"}
 function pnChipsBind(b,id,fn){var el=b.querySelector("#"+id);el.onclick=function(e){var x=e.target.closest(".pn-ch");if(!x)return;pnChipsSel(b,id,x.dataset.v);fn(x.dataset.v)}}
 function pnChipsSel(b,id,v){Array.prototype.forEach.call(b.querySelectorAll("#"+id+" .pn-ch"),function(x){x.setAttribute("aria-pressed",String(x.dataset.v===String(v)))})}
-function pnProspHtml(){return'<div class="pn-card"><p class="pn-t">Buscar novos clientes</p><p class="pn-m">Escolha o tipo de loja, a cidade e o alcance. Você também pode tocar no mapa.</p>'+pnChips("ppCat",PCATS,"todos_calcados")+'<div class="pn-pf"><input id="ppC" type="text" placeholder="Cidade/UF (ex.: Aracaju, SE)" autocomplete="off"></div>'+pnChips("ppKm",PKMS,0)+'<div class="pn-pf"><button id="ppB" type="button" class="pn-btn">Buscar lojas</button></div><p class="pn-m" id="ppQ"></p><p class="pn-m" id="ppS" role="status"></p><div id="ppMap"></div><div id="ppF" hidden><label class="pn-ord">Ordenar <select id="ppOrd"><option value="novas">Novas Oportunidades Primeiro</option><option value="mov">Mais Movimentadas (avaliação e nº de avaliações)</option><option value="site">Lojas com Site / Instagram</option></select></label>'+pnChips("ppFil",PFILS,"todas")+'<button type="button" class="pn-csv" id="ppCsv">Baixar CSV</button></div><div id="ppR"></div></div><div class="pn-card"><p class="pn-t">Minha carteira <span class="pn-m" id="ppN"></span></p><div id="ppW" class="pn-cl2"></div></div>'}
+function pnProspHtml(){return'<div class="pn-card"><p class="pn-t">Buscar novos clientes</p><p class="pn-m">Escolha o tipo de loja, a cidade e o alcance. Você também pode tocar no mapa.</p>'+pnChips("ppCat",PCATS,"todos_calcados")+'<div class="pn-pf"><input id="ppC" type="text" placeholder="Cidade/UF (ex.: Aracaju, SE)" autocomplete="off"></div>'+pnChips("ppKm",PKMS,0)+'<div class="pn-pf"><button id="ppB" type="button" class="pn-btn">Buscar lojas</button></div><div id="ppProg" hidden><div class="pn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="pn-m"><span id="ppMsg" role="status"></span> <span id="ppTempo"></span></p></div><p class="pn-m" id="ppQ"></p><p class="pn-m" id="ppS" role="status"></p><div id="ppMap"></div><div id="ppF" hidden><label class="pn-ord">Ordenar <select id="ppOrd"><option value="novas">Novas Oportunidades Primeiro</option><option value="mov">Mais Movimentadas (avaliação e nº de avaliações)</option><option value="site">Lojas com Site / Instagram</option></select></label>'+pnChips("ppFil",PFILS,"todas")+'<button type="button" class="pn-csv" id="ppCsv">Baixar CSV</button></div><div id="ppR"></div></div><button type="button" id="ppFab" class="pn-btn">🗂️ Minha Carteira (<span id="ppN">…</span>)</button><dialog id="ppGav" aria-label="Minha carteira"><div class="pn-gh"><b>Minha carteira</b><button type="button" id="ppX" aria-label="Fechar">✕</button></div><input id="ppBusca" type="search" placeholder="Buscar por nome ou CNPJ" autocomplete="off"><div id="ppW"></div></dialog>'}
 var pLeafP;
 function pnLeaflet(){if(window.L)return Promise.resolve();return pLeafP||(pLeafP=new Promise(function(ok,no){var u="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.",c=document.createElement("link"),s=document.createElement("script");c.rel="stylesheet";c.href=u+"css";document.head.appendChild(c);s.src=u+"js";s.onload=ok;s.onerror=function(){pLeafP=null;s.remove();no()};document.head.appendChild(s)}))}
 function pnGeo(q){return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var x=j&&j[0],g=x&&x.boundingbox;return x?{lat:+x.lat,lng:+x.lon,bb:g?[[+g[0],+g[2]],[+g[1],+g[3]]]:null}:null}).catch(function(){return null})}
@@ -1115,7 +1128,7 @@ function pnMapa(b){var el=b.querySelector("#ppMap");pnLeaflet().then(function(){
  var m=PROSP.map=L.map(el,{center:[-14.235,-51.925],zoom:4,minZoom:3,maxBounds:[[-36,-76],[8,-30]],maxBoundsViscosity:1});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);PROSP.pins=L.layerGroup().addTo(m);
  m.on("click",function(e){var p=e.latlng,n=++PROSP.seq;PROSP.pt=PROSP.centro={lat:p.lat,lng:p.lng};if(!PROSP.km){PROSP.km=15;pnChipsSel(b,"ppKm",15)}pnCircle();
   fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat="+p.lat+"&lon="+p.lng).then(function(r){return r.json()}).then(function(j){var a=j.address||{},c=a.city||a.town||a.village||a.municipality,uf=String(a["ISO3166-2-lvl4"]||"").split("-")[1];if(n===PROSP.seq&&c)b.querySelector("#ppC").value=c+(uf?", "+uf:"")}).catch(function(){})});
- setTimeout(function(){m.invalidateSize();pnCircle()},200)}).catch(function(){el.hidden=true})}
+ setTimeout(function(){m.invalidateSize();pnCircle();if(PROSP.lista.length)pnRender(b)},200)}).catch(function(){el.hidden=true})}
 function pnTel(t){var d=String(t||"").replace(/\D/g,"");if(d.length>11&&d.indexOf("55")===0)d=d.slice(2);d=d.replace(/^0+/,"");return d.length>=10?d.slice(0,2)+d.slice(-8):""}
 function pnNome(n){return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").split(" ").filter(function(w){return w.length>1&&!/^(loja|lojas|calcados|calcado|sapataria|boutique|moda|modas|infantil|kids|baby|ltda|me|eireli|de|da|do|das|dos|e|cliente|store)$/.test(w)})}
 function pnParecido(a,b){a=pnNome(a);b=pnNome(b);if(!a.length||!b.length)return false;var m=a.length<=b.length?a:b,M=m===a?b:a;return m.join("").length>=4&&m.every(function(w){return M.indexOf(w)>=0})&&(m.length>1||M.length===1)}
@@ -1139,9 +1152,9 @@ function pnMsg(l){var m=(marcaAtual&&marcaAtual.nome_marca)||"";return"Olá! Sou
 function pnCards(b){var R=b.querySelector("#ppR"),l=pnVisiveis();
  R.innerHTML=l.length?l.map(function(d){return leadHtml(d,PROSP.lista.indexOf(d))}).join(""):PROSP.lista.length?'<p class="pn-m">Nenhuma loja neste filtro. Toque em Todas.</p>':"";
  Array.prototype.forEach.call(R.querySelectorAll("select[data-st]"),function(x){x.onchange=function(){pnSetSt(PROSP.lista[+x.dataset.st],x.value);pnCards(b)}});
- Array.prototype.forEach.call(R.querySelectorAll("[data-ver]"),function(x){x.onclick=function(){var c=pnCli(PROSP.lista[+x.dataset.ver]),el=c&&b.querySelector('#ppW [data-c="'+PROSP.base.indexOf(c)+'"]');if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("pn-foco");setTimeout(function(){el.classList.remove("pn-foco")},2500)}}});
+ Array.prototype.forEach.call(R.querySelectorAll("[data-ver]"),function(x){x.onclick=function(){var c=pnCli(PROSP.lista[+x.dataset.ver]),el=c&&b.querySelector('#ppW [data-c="'+PROSP.base.indexOf(c)+'"]');if(el){var g=b.querySelector("#ppGav"),q=b.querySelector("#ppBusca");q.value="";pnBuscaCart(b);if(!g.open)g.showModal();el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("pn-foco");setTimeout(function(){el.classList.remove("pn-foco")},2500)}}});
  Array.prototype.forEach.call(R.querySelectorAll("[data-sv]"),function(x){x.onclick=function(){var d=PROSP.lista[+x.dataset.sv];x.disabled=true;x.textContent="Salvando…";
-  rpc("carteira_salvar",{p_slug:SLUG,p_pin:CRED(),p:{nome:d.nome,telefone:d.telefone,endereco:d.endereco,site:d.site,categoria:d.categoria,cidade:PROSP.busca.cidade,maps_link:d.maps_link}}).then(function(r){if(r&&r.ok){pnCarteira(b)}else{x.textContent="Não salvou. Tente de novo";x.disabled=false}}).catch(function(){x.textContent="Não salvou. Tente de novo";x.disabled=false})}})}
+  rpc("carteira_salvar",{p_slug:SLUG,p_pin:CRED(),p:{nome:d.nome,telefone:d.telefone,endereco:d.endereco,site:d.site,categoria:d.categoria,cidade:PROSP.busca.cidade,maps_link:d.maps_link}}).then(function(r){if(r&&r.ok){pnOcultar(pnKeyC({nome:d.nome,tel:d.telefone,end:d.endereco}),false);pnCarteira(b)}else{x.textContent="Não salvou. Tente de novo";x.disabled=false}}).catch(function(){x.textContent="Não salvou. Tente de novo";x.disabled=false})}})}
 function pnRender(b){pnCards(b);var l=pnVisiveis();if(!PROSP.map)return;PROSP.pins.clearLayers();var pts=[];
  l.forEach(function(d){if(d.lat==null||d.lng==null)return;pts.push([d.lat,d.lng]);
   L.marker([d.lat,d.lng],{title:d.nome,icon:L.divIcon({className:"pn-pin",iconSize:[22,22],iconAnchor:[11,26],popupAnchor:[0,-24]})}).bindPopup("<b>"+esc(d.nome)+"</b><br>"+(pnCli(d)?"✓ Já é Cliente<br>":"")+(d.wa&&d.celular?'<a class="pn-btn wa" data-wa="'+PROSP.lista.indexOf(d)+'" target="_blank" rel="noopener" href="'+pnWa(d.wa,pnMsg(d))+'">Chamar no WhatsApp</a>':esc(d.telefone||"Sem telefone"))).addTo(PROSP.pins)});
@@ -1156,27 +1169,65 @@ function pnComAbas(h){return'<div class="pn-tabs"><button type="button" class="o
 function pnCota(b){rpc("prosp_cota",{p_slug:SLUG,p_pin:CRED()}).then(function(r){if(r&&r.ok)b.querySelector("#ppQ").textContent="Buscas novas hoje: "+r.usadas+" de "+r.limite+" (repetir uma busca dos últimos 30 dias não conta)."}).catch(function(){})}
 function pnCarteira(b){var q={p_slug:SLUG,p_pin:CRED()},nada=function(){return null};
  return Promise.all([rpc("carteira_listar",q).catch(nada),rpc("rep_painel",q).catch(nada)]).then(function(x){if(x[0]&&x[0].ok)PROSP.cart=x[0].clientes||[];if(x[1]&&x[1].ok)PROSP.peds=x[1].clientes||[];PROSP.base=pnBase();
- var W=b.querySelector("#ppW");b.querySelector("#ppN").textContent="("+PROSP.base.length+")";
- W.innerHTML=PROSP.base.length?PROSP.base.map(function(c,i){var d=String(c.tel||"").replace(/\D/g,"");return'<div class="pn-cli" data-c="'+i+'"><div class="pn-cn"><b>'+esc(c.nome)+"</b>"+(d?"<span>"+esc(c.tel)+"</span>":"")+"</div>"+(c.cnpj?'<p class="pn-m">CNPJ '+esc(cnpjFmt(c.cnpj))+"</p>":"")+(c.pedidos?'<p class="pn-m">✓ '+c.pedidos+" pedido(s) feito(s)</p>":"")+(c.end?'<p class="pn-m">'+esc(c.end)+"</p>":"")+(d.length>=10?'<div class="pn-la"><a class="pn-btn wa" target="_blank" rel="noopener" href="'+pnWa(d.length<=11?"55"+d:d)+'">WhatsApp</a></div>':"")+"</div>"}).join(""):'<p class="pn-m">Sua carteira está vazia.</p>';
+ var W=b.querySelector("#ppW");PROSP.base=PROSP.base.filter(function(c){return c.pedidos||!pnOcultos()[pnKeyC(c)]});var vis=PROSP.base.filter(function(c){return!pnOcultos()[pnKeyC(c)]});b.querySelector("#ppN").textContent=vis.length;
+ W.innerHTML=vis.length?vis.map(function(c){var i=PROSP.base.indexOf(c),d=String(c.tel||"").replace(/\D/g,"");return'<div class="pn-cli" data-c="'+i+'" data-q="'+esc(pnTxt(c.nome)+" "+String(c.cnpj||"").replace(/\D/g,""))+'"><div class="pn-cn"><b>'+esc(c.nome)+"</b>"+(d?"<span>"+esc(c.tel)+"</span>":"")+"</div>"+(c.cnpj?'<p class="pn-m">CNPJ '+esc(cnpjFmt(c.cnpj))+"</p>":"")+(c.pedidos?'<p class="pn-m">✓ '+c.pedidos+" pedido(s) feito(s)</p>":"")+(c.end?'<p class="pn-m">'+esc(c.end)+"</p>":"")+'<div class="pn-la">'+(d.length>=10?'<a class="pn-btn wa" target="_blank" rel="noopener" href="'+pnWa(d.length<=11?"55"+d:d)+'">WhatsApp</a>':"")+'<button type="button" class="pn-btn alt" data-rm="'+i+'">Remover</button></div></div>'}).join("")+'<p class="pn-m" id="ppNada" hidden>Nenhum cliente com esse nome ou CNPJ.</p>':'<p class="pn-m">Sua carteira está vazia. Salve lojas pelos resultados da busca.</p>';
+ Array.prototype.forEach.call(W.querySelectorAll("[data-rm]"),function(x){x.onclick=function(){if(x.dataset.ok!=="1"){x.dataset.ok="1";x.textContent="Tocar de novo para remover";setTimeout(function(){x.dataset.ok="";x.textContent="Remover"},3500);return}
+  pnOcultar(pnKeyC(PROSP.base[+x.dataset.rm]),true);pnCarteira(b)}});pnBuscaCart(b);
  if(PROSP.lista.length)pnCards(b)})}
-function pnProspResp(b,r,n){var st=b.querySelector("#ppS"),bt=b.querySelector("#ppB");
- if(r&&r.ok&&r.estado==="processando"){PROSP.log=r.log_id;if(n>=40){st.textContent="A busca está demorando. Volte em alguns minutos e repita a mesma busca: o resultado já estará salvo.";bt.disabled=false;return}
-  st.textContent="Buscando lojas… isso pode levar alguns minutos.";setTimeout(function(){pnLeadsApi({acao:"status",rep:SLUG,pin:CRED(),log_id:PROSP.log}).then(function(x){pnProspResp(b,x,n+1)}).catch(function(){pnProspResp(b,r,n+1)})},6000);return}
+function pnTxt(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function pnKeyC(c){return pnTel(c.tel)||pnTxt(c.nome+"|"+(c.end||""))}
+// "remover" vale só neste aparelho: não há função no banco para apagar da carteira
+function pnOcKey(){return"pp_ocultos:"+SLUG+":"+((marcaAtual&&marcaAtual.slug)||"")}
+function pnOcultos(){try{return JSON.parse(localStorage.getItem(pnOcKey()))||{}}catch(e){return{}}}
+function pnOcultar(k,sim){var o=pnOcultos();if(sim)o[k]=1;else delete o[k];try{localStorage.setItem(pnOcKey(),JSON.stringify(o))}catch(e){}}
+function pnBuscaCart(b){var q=pnTxt(b.querySelector("#ppBusca").value).trim(),num=q.replace(/[.\/\s-]/g,"");if(/^\d+$/.test(num))q=num;var n=0;
+ Array.prototype.forEach.call(b.querySelectorAll("#ppW .pn-cli"),function(x){x.hidden=x.dataset.q.indexOf(q)<0;if(!x.hidden)n++});var v=b.querySelector("#ppNada");if(v)v.hidden=n>0}
+function pnContraste(b){var p=b.querySelector("#pnp")||b,x=document.createElement("canvas").getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1,1);
+ x.fillStyle=getComputedStyle(b.querySelector("#ppB")).getPropertyValue("--pk").trim()||"#d05d96";x.fillRect(0,0,1,1);var d=x.getImageData(0,0,1,1).data;p.classList.toggle("pn-claro",(.299*d[0]+.587*d[1]+.114*d[2])/255>.68)}
+function pnProg(b,fim,desde){var box=b.querySelector("#ppProg");if(!box)return;var bar=box.querySelector("i"),m=box.querySelector("#ppMsg"),t=box.querySelector("#ppTempo"),
+ pc=function(v){bar.style.width=v+"%";bar.parentNode.setAttribute("aria-valuenow",Math.round(v))},msg=function(s){if(m.textContent!==s)m.textContent=s};
+ clearInterval(PROSP.tm);clearTimeout(PROSP.th);
+ if(fim===null){box.hidden=true;return}
+ if(fim){pc(100);msg(fim==="cache"?"Carregado do cache!":"Busca concluída!");if(fim==="cache")t.textContent="";PROSP.th=setTimeout(function(){box.hidden=true},3000);return}
+ var ini=desde||Date.now(),tic=function(){var s=(Date.now()-ini)/1000;pc(10+85*Math.min(1,s/45));t.textContent="Tempo: "+Math.floor(s)+"s";
+  msg(s<6?"Localizando região no Google Maps...":s<18?"Varrendo lojas e boutiques na área...":s<32?"Extraindo telefones, WhatsApp e avaliações...":"Finalizando coleta e cruzando com sua carteira...")};
+ box.hidden=false;bar.style.transition="none";pc(10);bar.offsetWidth;bar.style.transition="";tic();PROSP.tm=setInterval(tic,500)}
+/* busca em segundo plano: os dados ficam no aparelho (sem PIN) até o resultado chegar */
+function pnPendKey(){return"pp_busca:"+SLUG+":"+((marcaAtual&&marcaAtual.slug)||"")}
+function pnPendLer(){try{return JSON.parse(localStorage.getItem(pnPendKey()))||PROSP.pend}catch(e){return PROSP.pend}}
+function pnPendGravar(p){PROSP.pend=p;try{if(p)localStorage.setItem(pnPendKey(),JSON.stringify(p));else localStorage.removeItem(pnPendKey())}catch(e){}}
+function pnReceber(b,t,r){var p=pnPendLer(),st=b.querySelector("#ppS"),bt=b.querySelector("#ppB");if(!p||p.t!==t||!st)return;
+ if(r&&r.log_id){p.log=r.log_id;pnPendGravar(p)}
+ var e=r&&r.erro,espera=!r||(r.ok&&r.estado==="processando")||(p.retomada&&(e==="em_andamento"||e==="interno"));
+ clearTimeout(PROSP.poll);
+ if(espera){if(Date.now()-t>15*60000){pnPendGravar(null);bt.disabled=false;pnProg(b,null);st.textContent="A busca demorou demais. Toque em Buscar lojas de novo.";return}
+  st.textContent="Busca em andamento. Pode sair e voltar, o resultado aparece aqui.";PROSP.poll=setTimeout(function(){pnVerificar(b)},6000);return}
  bt.disabled=false;
- if(r&&r.ok){var l=r.resultados||[];pnLeadsMostrar(b,l);var n2=PROSP.lista.length;st.textContent=(r.estado==="cache"?"Resultado já salvo (não gastou sua cota). ":"")+(n2?n2+" lojas encontradas.":"Nenhuma loja encontrada. Tente um raio maior ou outra categoria.");pnCota(b);return}
- st.textContent=PERR[r&&r.erro]||PERR.interno;pnCota(b)}
+ if(r.ok){pnPendGravar(null);pnProg(b,r.estado==="cache"?"cache":"ok");pnLeadsMostrar(b,r.resultados||[]);var n=PROSP.lista.length;st.textContent=(r.estado==="cache"?"Resultado já salvo (não gastou sua cota). ":"")+(n?n+" lojas encontradas.":"Nenhuma loja encontrada. Tente um raio maior ou outra categoria.");pnCota(b);return}
+ if(e!=="auth")pnPendGravar(null);pnProg(b,null);st.textContent=PERR[e]||PERR.interno;pnCota(b)}
+function pnVerificar(b){var p=pnPendLer();if(!p||!b.querySelector("#ppS"))return;clearTimeout(PROSP.poll);
+ var q=p.log?{acao:"status",log_id:p.log}:Object.assign({},p.q);q.rep=SLUG;q.pin=CRED();
+ pnLeadsApi(q).then(function(r){pnReceber(b,p.t,r)}).catch(function(){pnReceber(b,p.t,null)})}
+function pnRetomar(b){var p=pnPendLer();if(!p)return;if(Date.now()-p.t>15*60000){pnPendGravar(null);return}
+ var q=p.q,km=(q.radius||0)/1000;p.retomada=true;pnPendGravar(p);
+ PROSP.cat=q.categoria;PROSP.km=km;PROSP.busca={cidade:q.cidade};if(km){PROSP.centro={lat:q.lat,lng:q.lng};PROSP.busca={cidade:q.cidade,lat:q.lat,lng:q.lng,radius:q.radius}}
+ b.querySelector("#ppC").value=q.cidade;pnChipsSel(b,"ppCat",q.categoria);pnChipsSel(b,"ppKm",km);pnCircle();
+ b.querySelector("#ppB").disabled=true;pnProg(b,undefined,p.t);pnVerificar(b)}
+document.addEventListener("visibilitychange",function(){var b=PROSP.b;if(!document.hidden&&b&&b.isConnected&&b.querySelector("#ppS")){var p=pnPendLer();if(p){p.retomada=true;pnPendGravar(p);pnVerificar(b)}}});
 function pnProspIniciar(b){var st=b.querySelector("#ppS"),bt=b.querySelector("#ppB"),ci=b.querySelector("#ppC");pnCota(b);pnCarteira(b);
- PROSP.cat="todos_calcados";PROSP.ord="novas";PROSP.st=PROSP.cart=PROSP.peds=PROSP.base=null;PROSP.km=0;PROSP.pt=PROSP.centro=PROSP.busca=null;PROSP.lista=[];PROSP.seq=0;pnMapa(b);
- pnChipsBind(b,"ppCat",function(v){PROSP.cat=v});pnChipsBind(b,"ppKm",function(v){PROSP.km=+v;pnCircle()});pnChipsBind(b,"ppFil",function(v){PROSP.filtro=v;pnRender(b)});b.querySelector("#ppCsv").onclick=pnCsv;b.querySelector("#ppOrd").onchange=function(){PROSP.ord=this.value;pnCards(b)};
+ pnContraste(b);PROSP.b=b;clearTimeout(PROSP.poll);PROSP.cat="todos_calcados";PROSP.ord="novas";PROSP.st=PROSP.cart=PROSP.peds=PROSP.base=null;PROSP.km=0;PROSP.pt=PROSP.centro=PROSP.busca=null;PROSP.lista=[];PROSP.seq=0;pnMapa(b);
+ pnChipsBind(b,"ppCat",function(v){PROSP.cat=v});pnChipsBind(b,"ppKm",function(v){PROSP.km=+v;pnCircle()});pnChipsBind(b,"ppFil",function(v){PROSP.filtro=v;pnRender(b)});b.querySelector("#ppCsv").onclick=pnCsv;var gv=b.querySelector("#ppGav");b.querySelector("#ppFab").onclick=function(){gv.showModal()};b.querySelector("#ppX").onclick=function(){gv.close()};gv.onclick=function(e){if(e.target===gv)gv.close()};b.querySelector("#ppBusca").oninput=function(){pnBuscaCart(b)};b.querySelector("#ppOrd").onchange=function(){PROSP.ord=this.value;pnCards(b)};
  // fase de captura: o balão do Leaflet bloqueia a propagação normal do clique
  (b.querySelector("#pnp")||b).addEventListener("click",function(e){var a=e.target.closest("a[data-wa]");if(!a)return;var l=PROSP.lista[+a.dataset.wa];if(l&&pnSt(l)!=="negociando"){pnSetSt(l,"chamado");setTimeout(function(){pnCards(b)},100)}},true);
  ci.onchange=function(){var n=++PROSP.seq;PROSP.pt=PROSP.centro=null;if(PROSP.pins)PROSP.pins.clearLayers();pnCircle();if(ci.value.trim().length>1)pnGeo(ci.value.trim()).then(function(p){if(n===PROSP.seq&&p){PROSP.centro=p;pnCircle()}})};
  bt.onclick=function(){var c=ci.value.trim(),km=PROSP.km;if(c.length<2){st.textContent=PERR.dados;return}
-  bt.disabled=true;st.textContent="Buscando lojas… "+(km?"isso pode levar até 3 minutos":"cidade ou estado inteiro pode levar mais de 5 minutos")+". Mantenha esta tela aberta.";PROSP.lista=[];b.querySelector("#ppF").hidden=true;b.querySelector("#ppR").innerHTML="";if(PROSP.pins)PROSP.pins.clearLayers();
-  (PROSP.pt?Promise.resolve(PROSP.pt):pnGeo(c)).then(function(p){if(km&&!p){st.textContent="Não achei essa cidade no mapa. Toque no mapa ou escolha Cidade Toda.";bt.disabled=false;return}
+  bt.disabled=true;pnProg(b);st.textContent=(km?"":"Cidade ou estado inteiro pode levar alguns minutos. ")+"Mantenha esta tela aberta.";PROSP.lista=[];b.querySelector("#ppF").hidden=true;b.querySelector("#ppR").innerHTML="";if(PROSP.pins)PROSP.pins.clearLayers();
+  (PROSP.pt?Promise.resolve(PROSP.pt):pnGeo(c)).then(function(p){if(km&&!p){st.textContent="Não achei essa cidade no mapa. Toque no mapa ou escolha Cidade Toda.";bt.disabled=false;pnProg(b,null);return}
    if(p){PROSP.centro=p;pnCircle()}var q={acao:"buscar",rep:SLUG,marca_slug:(marcaAtual&&marcaAtual.slug)||"",pin:CRED(),categoria:PROSP.cat,termo:PROSP.cat,cidade:c};
    PROSP.busca={cidade:c};if(km){q.lat=PROSP.busca.lat=p.lat;q.lng=PROSP.busca.lng=p.lng;q.radius=PROSP.busca.radius=km*1000}
-   return pnCarteira(b).then(function(){return pnLeadsApi(q)}).then(function(r){pnProspResp(b,r,0)})}).catch(function(){st.textContent=PERR.interno;bt.disabled=false})}}
+   var t=Date.now(),salvo=Object.assign({},q);delete salvo.pin;delete salvo.rep;pnPendGravar({t:t,q:salvo});
+   return pnCarteira(b).then(function(){return pnLeadsApi(q)}).then(function(r){pnReceber(b,t,r)}).catch(function(){var p=pnPendLer();if(p&&p.t===t){p.retomada=true;pnPendGravar(p)}pnReceber(b,t,null)})}).catch(function(){st.textContent=PERR.interno;bt.disabled=false;pnProg(b,null)})};
+ pnRetomar(b)}
 function pnAbasBind(b){var ab=b.querySelectorAll(".pn-tabs button"),ini=false;Array.prototype.forEach.call(ab,function(x){x.onclick=function(){Array.prototype.forEach.call(ab,function(y){y.classList.toggle("on",y===x)});b.querySelector("#pnr").hidden=x.dataset.t!=="r";b.querySelector("#pnp").hidden=x.dataset.t!=="p";if(x.dataset.t==="p"&&!ini){ini=true;pnProspIniciar(b)}}})}
 function pintarPainel(){var r=PN,k=r.kpi,m=r.mensal,h="",cnpjs=[];
  if(!m||m.length<24){$("pnb").innerHTML='<p class="pn-m">Atualize o banco de dados (função rep_painel) para ver os gráficos.</p>';return}
