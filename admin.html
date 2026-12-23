@@ -12,7 +12,8 @@ nav button.on,.b.pk{background:var(--pk);color:#fff;border-color:var(--pk)}main{
 input,select,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:10px;font:inherit;margin:3px 0}
 table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px}.x{overflow-x:auto}
 #lg{max-width:320px;margin:20vh auto;text-align:center}.err{color:#c0262d}.tag{font-size:11px;border-radius:6px;padding:2px 6px;background:#e8f7ee;color:#1b8a55}.tag.off{background:#fde8ea;color:#c0262d}
-.sw{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--ln)}.sw input{width:auto;margin:0;transform:scale(1.4)}.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chip{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;white-space:nowrap;cursor:pointer}.chip.on{background:var(--pk);color:#fff;border-color:var(--pk)}.cap{display:block;font-size:12px;color:var(--mut);margin:0 0 9px;line-height:1.35}.b:disabled{opacity:.6}</style></head><body>
+.sw{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--ln)}.sw input{width:auto;margin:0;transform:scale(1.4)}.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chip{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;white-space:nowrap;cursor:pointer}.chip.on{background:var(--pk);color:#fff;border-color:var(--pk)}.cap{display:block;font-size:12px;color:var(--mut);margin:0 0 9px;line-height:1.35}.b:disabled{opacity:.6}.up{display:inline-block;margin:3px 0}.lgw{display:flex;gap:8px;align-items:center}.lgw input.f-logo{flex:1;min-width:0}.lgp{display:block;max-height:64px;max-width:200px;margin:4px 0;border:1px solid var(--ln);border-radius:10px;padding:6px;background:#fff}
+.bns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bn{position:relative}.bn img{display:block;height:110px;max-width:160px;object-fit:contain;border:1px solid var(--ln);border-radius:10px;background:#fff}.bn button{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;border-radius:50%;background:#c0262d;color:#fff;font-size:15px;cursor:pointer}</style></head><body>
 <div id="lg" class="card"><h1>Painel Master</h1><input id="pin" type="password" inputmode="numeric" placeholder="master_pin" autocomplete="off"><button class="b pk" id="go" style="width:100%">Entrar</button><p class="err" id="er"></p></div>
 <div id="app" hidden><header><h1>Painel Executivo</h1><nav id="nv"></nav></header><main id="mn"></main></div>
 <script>
@@ -54,7 +55,7 @@ function tb(){rpc("admin_marcas",{p_pin:PIN}).then(function(r){if(!r.ok)return;
  var f=function(m){m=m||{};return'<div class="card"><b>'+E(m.nome_marca||"Nova marca")+'</b> '+(m.slug?(m.tem_molde?'<span class="tag">layout de PDF aprendido</span>':'<span class="tag off">layout de PDF não aprendido</span>'):'')+
  '<input class="f-slug" placeholder="slug (ex: democrata)" value="'+E(m.slug)+'" '+(m.slug?"readonly":"")+'>'+cap('Identificador da marca nos links (ex.: ?convite=democrata). Só letras minúsculas, números e hífen. Não muda depois de salvo.')+
  '<input class="f-nome" placeholder="Nome da marca" value="'+E(m.nome_marca)+'">'+cap('Aparece no título da loja, na capa, nos e-mails e no nome do PDF do pedido.')+
- '<input class="f-logo" placeholder="URL do logotipo" value="'+E(m.logo_url)+'">'+cap('Endereço (URL) da imagem do logotipo. Aparece no topo da loja e no e-mail do pedido.')+
+ '<div class="lgw"><input class="f-logo" placeholder="URL do logotipo" value="'+E(m.logo_url)+'"><label class="b up">📁 Subir Logo<input type="file" class="f-lgf" accept="image/*" hidden></label></div><img class="lgp" alt="Logo da marca" hidden><small class="cap um" role="status"></small>'+cap('Endereço (URL) da imagem do logotipo. Aparece no topo da loja e no e-mail do pedido.')+
  '<div class="g"><label class="mu">Cor primária<input class="f-c1" type="color" value="'+E(m.cor_primaria||"#d05d96")+'"></label><label class="mu">Cor secundária<input class="f-c2" type="color" value="'+E(m.cor_secundaria||"#fff2f8")+'"></label></div>'+
  cap('Primária: botões e destaques da loja. Secundária: fundos suaves e detalhes.')+
  '<label class="mu">Leitor de PDF<select class="f-ps"><option value="vendor"'+(m.parser_type=="vendor"?" selected":"")+'>VENDOR (layout da Pampili)</option><option value="universal_ia"'+(m.parser_type=="universal_ia"?" selected":"")+'>Universal IA (Gemini)</option></select></label>'+
@@ -62,16 +63,52 @@ function tb(){rpc("admin_marcas",{p_pin:PIN}).then(function(r){if(!r.ok)return;
  '<input class="f-gr" placeholder="Regra de grade (caixa / unidade / fastpink)" value="'+E(m.regra_grade||"caixa")+'">'+cap('Reservado: hoje é só um registro de como a fábrica monta a grade. A loja ainda não muda de comportamento por este campo.')+
  '<textarea class="f-cat" rows="2" placeholder=\'[["T","Tênis"],["B","Bolsas"]]\'>'+E(JSON.stringify(m.categorias_json||[]))+'</textarea>'+cap('Botões de filtro no topo do catálogo, no formato [["T","Tênis"],["B","Bolsas"]]. A letra precisa ser igual ao tipo (k) dos produtos. Vazio = categorias padrão da Pampili.')+
  '<textarea class="f-pz" rows="1" placeholder="Prazos JSON">'+E(JSON.stringify(m.prazos_json||["0","60","75","90"]))+'</textarea>'+cap('Prazos aceitos, ex.: ["0","60","75","90"] (0 = à vista). Só vale com o módulo Tabela de Preço Médio ligado; hoje o site usa esta lista para validar o prazo guardado no aparelho do cliente.')+
- '<textarea class="f-bn" rows="2" placeholder=\'[["https://.../b1.jpg",512,640]]\'>'+E(JSON.stringify(m.banners_json||[]))+'</textarea>'+cap('Imagens da capa da loja, no formato [["https://.../b1.jpg",512,640]] (endereço, largura, altura). Vazio = mantém os banners padrão do site.')+
+ '<div class="mu" style="margin-top:8px"><b>Banners da capa</b></div><div class="bns"></div><label class="b up">+ Adicionar Banner<input type="file" class="f-bnf" accept="image/*" multiple hidden></label><small class="cap um2" role="status"></small>'+cap('Toque em Salvar depois de adicionar ou remover. Sem nenhum banner, a loja mostra os banners padrão do site.')+'<details><summary class="mu">Campo técnico (JSON)</summary><textarea class="f-bn" rows="3">'+E(JSON.stringify(m.banners_json||[]))+'</textarea></details>'+
  modsHtml(m)+'<div style="margin-top:10px"><button class="b pk sv">Salvar</button> '+(m.slug?'<button class="b cv" data-s="'+E(m.slug)+'">Copiar Link de Convite</button> ':'')+(m.tem_molde?'<button class="b ml" data-s="'+E(m.slug)+'">Esquecer layout de PDF</button> ':'')+'<span class="mu ms"></span></div>'+
  (m.slug?cap('Copiar Link de Convite: link para um novo representante criar o próprio perfil e link nesta marca.'):'')+'</div>'};
  $("mn").innerHTML=r.marcas.map(f).join("")+f();
+ Array.prototype.forEach.call($("mn").children,midias);
  Array.prototype.forEach.call(document.querySelectorAll(".cv"),function(b){b.onclick=function(){var u=SITE+"?convite="+b.dataset.s;try{navigator.clipboard.writeText(u)}catch(e){prompt("Copie o link:",u)}b.textContent="Link copiado ✓"}});
  Array.prototype.forEach.call(document.querySelectorAll(".ml"),function(b){b.onclick=function(){if(confirm("Esquecer o layout aprendido? O próximo upload será lido pela IA e aprenderá de novo."))rpc("admin_molde_limpar",{p_pin:PIN,p_marca:b.dataset.s}).then(tb)}});
  Array.prototype.forEach.call(document.querySelectorAll(".sv"),function(b){b.onclick=function(){var c=b.closest(".card"),q=function(s){return c.querySelector(s).value},p,ms=c.querySelector(".ms");
   try{p={slug:q(".f-slug").toLowerCase().replace(/[^a-z0-9_-]/g,""),nome_marca:q(".f-nome"),logo_url:q(".f-logo"),cor_primaria:q(".f-c1"),cor_secundaria:q(".f-c2"),parser_type:q(".f-ps"),regra_grade:q(".f-gr"),categorias_json:JSON.parse(q(".f-cat")),prazos_json:JSON.parse(q(".f-pz")),banners_json:JSON.parse(q(".f-bn")),modulos_json:mods(c)}}catch(e){ms.textContent="JSON inválido (categorias, prazos ou banners).";return}
   if(!p.slug||!p.nome_marca){ms.textContent="Preencha slug e nome.";return}
   rpc("admin_marca_salvar",{p_pin:PIN,p:p}).then(function(x){ms.textContent=x.ok?"Salvo.":"Erro ao salvar.";if(x.ok)setTimeout(tb,600)})}})})}
+/* ===== Upload de logo e banners (Supabase Storage) ===== */
+var BUCKET="catalogo";
+function carregar(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){URL.revokeObjectURL(u);ok(i)};i.onerror=function(){URL.revokeObjectURL(u);no(new Error("não consegui abrir essa imagem"))};i.src=u})}
+function reduzir(img,max,tipo){var w=img.naturalWidth||600,h=img.naturalHeight||600,e=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*e);c.height=Math.round(h*e);var x=c.getContext("2d");
+ if(tipo==="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0,c.width,c.height);return c}
+function enviar(canvas,tipo,pasta){return new Promise(function(ok){canvas.toBlob(ok,tipo,.86)}).then(function(blob){
+ var path=pasta+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+(tipo==="image/png"?".png":".jpg"),hd={apikey:KEY,"Content-Type":tipo,"x-upsert":"false","cache-control":"max-age=31536000"};
+ if(/^eyJ/.test(KEY))hd.Authorization="Bearer "+KEY;
+ return fetch(URL_+"/storage/v1/object/"+BUCKET+"/"+path,{method:"POST",headers:hd,body:blob}).then(function(r){if(r.ok)return URL_+"/storage/v1/object/public/"+BUCKET+"/"+path;
+  return r.text().then(function(t){throw new Error("o Storage recusou ("+r.status+"): "+t.slice(0,160))})})})}
+function corDominante(img){var c=reduzir(img,64,"image/png"),d=c.getContext("2d").getImageData(0,0,c.width,c.height).data,cor={},neutro={};
+ for(var i=0;i<d.length;i+=4){var r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(d[i+3]<128||mn>225)continue;
+  var alvo=mx-mn>40&&mx>50?cor:neutro,k=(r>>5)+","+(g>>5)+","+(b>>5),a=alvo[k]||(alvo[k]=[0,0,0,0]);a[0]+=r;a[1]+=g;a[2]+=b;a[3]++}
+ var top=function(o){return Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){return b[3]-a[3]})[0]},t=top(cor)||top(neutro);
+ return t?"#"+[0,1,2].map(function(j){return("0"+Math.round(t[j]/t[3]).toString(16)).slice(-2)}).join(""):null}
+function midias(card){var q=function(s){return card.querySelector(s)},slug=function(){return q(".f-slug").value.toLowerCase().replace(/[^a-z0-9_-]/g,"")},
+ logo=q(".f-logo"),lgp=q(".lgp"),bn=q(".f-bn"),sv=q(".sv"),ativos=0,
+ abs=function(u){try{return new URL(u,SITE).href}catch(e){return u}},
+ ocupado=function(n){ativos+=n;sv.disabled=ativos>0},
+ prever=function(){lgp.hidden=!logo.value;if(logo.value)lgp.src=abs(logo.value)},
+ ler=function(){try{var l=JSON.parse(bn.value);return Array.isArray(l)?l:null}catch(e){return null}},
+ pintar=function(){var l=ler(),el=q(".bns");if(!l){el.innerHTML='<span class="err">JSON de banners inválido. Corrija no campo técnico.</span>';return}
+  el.innerHTML=l.map(function(b,i){return'<div class="bn"><img alt="Banner '+(i+1)+'" src="'+E(abs(typeof b==="string"?b:b[0]))+'"><button type="button" data-i="'+i+'" aria-label="Remover banner '+(i+1)+'">✕</button></div>'}).join("")||'<span class="mu">Nenhum banner cadastrado.</span>'};
+ prever();pintar();logo.oninput=prever;bn.oninput=pintar;
+ q(".bns").onclick=function(e){var x=e.target.closest("button"),l=ler();if(!x||!l)return;l.splice(+x.dataset.i,1);bn.value=JSON.stringify(l);pintar()};
+ q(".f-lgf").onchange=function(){var input=this,file=input.files[0],msg=q(".um"),s=slug();input.value="";if(!file)return;if(!s){msg.textContent="Preencha o slug antes de subir a logo.";return}
+  ocupado(1);msg.textContent="Enviando logo…";
+  carregar(file).then(function(img){var c=corDominante(img);return enviar(reduzir(img,800,"image/png"),"image/png","marcas/"+s+"/logo").then(function(u){logo.value=u;prever();if(c)q(".f-c1").value=c;msg.textContent="Logo enviada"+(c?" e cor primária ajustada":"")+". Toque em Salvar."})})
+  .catch(function(e){msg.textContent="Não enviou: "+e.message}).then(function(){ocupado(-1)})};
+ q(".f-bnf").onchange=function(){var files=Array.prototype.slice.call(this.files),msg=q(".um2"),s=slug(),ok=0,erros=[];this.value="";if(!files.length)return;if(!s){msg.textContent="Preencha o slug antes de subir banners.";return}
+  if(!ler()){msg.textContent="Corrija o JSON no campo técnico antes de adicionar.";return}ocupado(1);
+  // um por vez, para manter a ordem escolhida
+  files.reduce(function(p,file,i){return p.then(function(){msg.textContent="Enviando banner "+(i+1)+" de "+files.length+"…";return carregar(file).then(function(img){var c=reduzir(img,1600,"image/jpeg");
+    return enviar(c,"image/jpeg","marcas/"+s+"/banners").then(function(u){var l=ler()||[];l.push([u,c.width,c.height]);bn.value=JSON.stringify(l);ok++;pintar()})}).catch(function(e){erros.push(e.message)})})},Promise.resolve())
+  .then(function(){msg.textContent=ok+" banner(s) enviado(s). Toque em Salvar."+(erros.length?" Falharam "+erros.length+": "+erros[0]:"");ocupado(-1)})}}
 /* ===== Representantes (marca por marca) ===== */
 var RF="";
 function tr(){rpc("admin_reps",{p_pin:PIN}).then(function(r){if(!r.ok)return;
