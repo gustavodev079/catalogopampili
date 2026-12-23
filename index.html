@@ -1017,6 +1017,15 @@ a.wa,.wa,.pn-btn.wa,#pnd .pn-btn.wa,#ty a[href]{background:var(--v2,#F9A8D4)!imp
 .rep-pill .zap{background:var(--v2,#F9A8D4)!important;color:var(--v2t,#1E1B24)!important}
 em.hj,.pn-ja,.pn-foco{background:#FCE7F3!important;border-color:var(--v2,#F9A8D4)!important;color:#1E1B24!important}
 </style>
+<style id="v9css">
+html body em.hj{background:#e6f6ec!important;border-color:#bfe6cd!important;color:#127a42!important}
+html body .rep-pill .zap{background:#25d366!important;color:#fff!important}
+.rep-pill{padding-left:6px!important}#pillFoto{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--v2,#F9A8D4)}#pillFoto[hidden]{display:none}
+html body #g .cd .cb::after,html body #pok,html body dialog .go,html body dialog button.ad{background:var(--v2,#F9A8D4)!important;background-image:none!important;border:1px solid var(--v2,#F9A8D4)!important;color:var(--v2t,#1E1B24)!important;text-shadow:none!important;opacity:1;box-shadow:0 6px 14px -6px var(--v2,#F9A8D4)!important;backdrop-filter:none!important}
+#v2sd nav button svg{width:20px;height:20px;margin-right:10px;vertical-align:-4px;fill:none;stroke:var(--v2,#F9A8D4);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body .bar #pzb .pz button{background:color-mix(in srgb,var(--v2,#F9A8D4) 18%,transparent)!important;border:1px solid color-mix(in srgb,var(--v2,#F9A8D4) 45%,transparent)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;color:#1E1B24!important}
+html body .bar #pzb .pz button.on{background:color-mix(in srgb,var(--v2,#F9A8D4) 68%,transparent)!important;border-color:var(--v2,#F9A8D4)!important;box-shadow:0 6px 16px -6px var(--v2,#F9A8D4)!important;color:var(--v2t,#1E1B24)!important}
+</style>
 </head><body>
 <section class="hero-dark">
   <div>
@@ -1025,7 +1034,7 @@ em.hj,.pn-ja,.pn-foco{background:#FCE7F3!important;border-color:var(--v2,#F9A8D4
       <h1 id="heroMarcaNome" class="hero-marca-titulo">Pampili</h1>
       <button id="btnFaleConoscoTopo" type="button" class="btn-fale-conosco"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM18 19c0 2-3 2-6 2"/></svg><span>Fale Conosco</span></button>
     </div>
-    <div class="rep-pill-wrap"><div class="rep-pill"><span id="heroRepNome"></span><span class="zap"><svg viewBox="0 0 24 24"><path d="M5 19l1-3.5a7.5 7.5 0 1 1 2.7 2.6zM9.5 9c0 3 2.5 5.5 5.5 5.5"/></svg></span></div></div>
+    <div class="rep-pill-wrap"><div class="rep-pill"><img id="pillFoto" alt="" hidden><span id="heroRepNome"></span><span class="zap"><svg viewBox="0 0 24 24"><path d="M5 19l1-3.5a7.5 7.5 0 1 1 2.7 2.6zM9.5 9c0 3 2.5 5.5 5.5 5.5"/></svg></span></div></div>
   </div>
   <div class="curva-container">
     <div class="brilho"><div class="faixa-curva"></div>
@@ -2157,7 +2166,7 @@ function logado(){return!!(CRED()&&!q("#bell").hidden)}
 function sync(){var on=logado(),f=q("#adm .repimg").getAttribute("src"),n=q("#bn");bp.classList.toggle("on",on);bp.dataset.n=on&&!n.hidden?n.textContent:"";
  var ic=on&&f?'<img alt="" src="'+esc(f)+'">':USER;if(bp.dataset.ic!==ic){bp.dataset.ic=ic;bp.innerHTML=ic}
  var m=q(".bigt").textContent.trim()||"Pampili";if(tit.dataset.t!==m){tit.dataset.t=m;tit.innerHTML=m.split(/\s+/).map(function(w,i){return'<span style="animation-delay:'+i*45+'ms">'+esc(w)+"</span>"}).join(" ")}
- var r=q("#repn").textContent.trim();q("#heroRepNome").textContent=r;q(".rep-pill-wrap").hidden=!r}
+ var pf=q("#pillFoto"),fr=q("#adm .repimg").getAttribute("src");if(fr&&pf.getAttribute("src")!==fr){pf.onload=function(){pf.hidden=false};pf.onerror=function(){pf.hidden=true};pf.src=fr}var r=q("#repn").textContent.trim();q("#heroRepNome").textContent=r;q(".rep-pill-wrap").hidden=!r}
 var mo=new MutationObserver(sync);[q(".bigt"),q("#repn"),q("#bell"),q("#bn"),q("#adm .repimg")].forEach(function(e){mo.observe(e,{attributes:true,childList:true,characterData:true,subtree:true})});sync();setTimeout(sync,2500);
 bp.onclick=function(){adm.click()};
 function zap(){var u=q("#repwa").getAttribute("href");if(u&&u!=="#")window.open(u,"_blank","noopener")}
@@ -2196,6 +2205,8 @@ var pb=q("#pb"),po=new MutationObserver(barra);function barra(){po.disconnect();
 /* menu lateral: só aciona os botões que já existem */
 d.body.insertAdjacentHTML("beforeend",'<dialog id="v2sd" aria-label="Menu do representante"><header><img alt=""><div><b></b><br><small>Representante</small></div></header><input type="search" placeholder="Buscar no menu"><nav></nav></dialog>');
 var sd=q("#v2sd");
+var TRACOS={"🔔":"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4","📄":"M6 3h8l4 4v14H6zM14 3v4h4M12 18v-6M9.5 14.500 12 12l2.500 2.500","🗂":"M3 6h6l2 2h10v11H3zM3 11h18","📍":"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z","📊":"M4 20V4M4 20h16M8 17v-5M13 17V8M18 17v-8","👤":"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-7 15-7 16 0","🔗":"M10 14l4-4M9 8l3-3a4.200 4.200 0 0 1 6 6l-3 3M15 16l-3 3a4.200 4.200 0 0 1-6-6l3-3","🚪":"M10 4H5v16h5M14 8l4 4-4 4M18 12H9"};
+function icone(t){var i=t.indexOf(" "),k=t.slice(0,i).replace("\ufe0f","");return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TRACOS[k]||"")+'"/></svg>'+t.slice(i+1)}
 function espera(f){var n=0,i=setInterval(function(){if(f()||++n>60)clearInterval(i)},200)}
 function solo(sel,depois){espera(function(){var x=q(sel);if(!x||!x.open)return false;if(!x.classList.contains("solo")){x.classList.add("solo");var v=d.createElement("button");v.type="button";v.className="solo-volta";v.textContent="← Voltar ao Catálogo";x.prepend(v);
  v.onclick=function(){Array.prototype.slice.call(d.querySelectorAll("dialog[open]")).reverse().forEach(function(z){z.close()})};
@@ -2206,7 +2217,7 @@ function painel(aba,cart){pass=true;adm.click();pass=false;var t=q("#pnd h2");so
   q("#pnd h2").textContent=cart?"Carteira de Clientes":aba==="p"?"Buscar Novos Clientes":"Painel / KPIs";
   if(cart){q("#ppFab").click();solo("#ppGav",function(){q("#pnd").close()})}return true})}
 [["🔔 Pedidos Recebidos",function(){q("#bell").click();solo("#bd")}],["📄 Subir PDFs",function(){q("#updb").click();solo("#ad")},"#updb"],["🗂️ Carteira de Clientes",function(){painel("p",1)},"m"],["📍 Prospecção Maps",function(){painel("p")},"m"],["📊 Painel / KPIs",function(){painel("r")}],["👤 Editar Perfil / Economia",function(){q("#prfb").click();solo("#pfd")},"#prfb"],
-["🔗 Compartilhar Link",function(){var u=location.origin+location.pathname+"?rep="+encodeURIComponent(SLUG);if(navigator.share)navigator.share({url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){alert("Link copiado: "+u)})}],["🚪 Sair",function(){LS.set("rtok","");location.reload()}]].forEach(function(it){var b=d.createElement("button");b.textContent=it[0];b.dataset.r=it[2]||"";b.onclick=function(){sd.close();it[1]()};sd.querySelector("nav").appendChild(b)});
+["🔗 Compartilhar Link",function(){var u=location.origin+location.pathname+"?rep="+encodeURIComponent(SLUG);if(navigator.share)navigator.share({url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){alert("Link copiado: "+u)})}],["🚪 Sair",function(){LS.set("rtok","");location.reload()}]].forEach(function(it){var b=d.createElement("button");b.innerHTML=icone(it[0]);b.dataset.r=it[2]||"";b.onclick=function(){sd.close();it[1]()};sd.querySelector("nav").appendChild(b)});
 sd.querySelector("input").oninput=function(){var v=this.value.toLowerCase();Array.prototype.forEach.call(sd.querySelectorAll("nav button"),function(b){b.style.display=b.textContent.toLowerCase().indexOf(v)<0?"none":""})};
 sd.onclick=function(e){if(e.target===sd)sd.close()};
 d.addEventListener("click",function(e){if(pass||!e.target.closest("#adm")||!logado())return;e.stopPropagation();e.preventDefault();
