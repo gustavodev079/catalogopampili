@@ -1106,7 +1106,7 @@ function pnGeo(q){return fetch("https://nominatim.openstreetmap.org/search?forma
 function pnCircle(){if(!PROSP.map)return;if(PROSP.circ){PROSP.circ.remove();PROSP.circ=null}if(!PROSP.centro)return;
  if(PROSP.km){PROSP.circ=L.circle(PROSP.centro,{radius:PROSP.km*1000,className:"pn-area"}).addTo(PROSP.map);PROSP.map.fitBounds(PROSP.circ.getBounds())}else PROSP.map.setView(PROSP.centro,12)}
 function pnMapa(b){var el=b.querySelector("#ppMap");pnLeaflet().then(function(){if(PROSP.map)PROSP.map.remove();PROSP.circ=null;
- var m=PROSP.map=L.map(el).setView([-14.2,-51.9],4);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);PROSP.pins=L.layerGroup().addTo(m);
+ var m=PROSP.map=L.map(el,{center:[-14.235,-51.925],zoom:4,minZoom:3,maxBounds:[[-36,-76],[8,-30]],maxBoundsViscosity:1});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);PROSP.pins=L.layerGroup().addTo(m);
  m.on("click",function(e){var p=e.latlng,n=++PROSP.seq;PROSP.pt=PROSP.centro={lat:p.lat,lng:p.lng};if(!PROSP.km){PROSP.km=15;pnChipsSel(b,"ppKm",15)}pnCircle();
   fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat="+p.lat+"&lon="+p.lng).then(function(r){return r.json()}).then(function(j){var a=j.address||{},c=a.city||a.town||a.village||a.municipality,uf=String(a["ISO3166-2-lvl4"]||"").split("-")[1];if(n===PROSP.seq&&c)b.querySelector("#ppC").value=c+(uf?", "+uf:"")}).catch(function(){})});
  setTimeout(function(){m.invalidateSize();pnCircle()},200)}).catch(function(){el.hidden=true})}
@@ -1120,7 +1120,9 @@ function pnRender(b){var R=b.querySelector("#ppR"),l=PROSP.lista.filter(pnPassa)
  if(!PROSP.map)return;PROSP.pins.clearLayers();var pts=[];
  l.forEach(function(d){if(d.lat==null||d.lng==null)return;pts.push([d.lat,d.lng]);
   L.marker([d.lat,d.lng],{title:d.nome,icon:L.divIcon({className:"pn-pin",iconSize:[22,22],iconAnchor:[11,26],popupAnchor:[0,-24]})}).bindPopup("<b>"+esc(d.nome)+"</b><br>"+(d.wa&&d.celular?'<a class="pn-btn wa" target="_blank" rel="noopener" href="'+pnWa(d.wa,pnMsg())+'">Chamar no WhatsApp</a>':esc(d.telefone||"Sem telefone"))).addTo(PROSP.pins)});
- if(pts.length)PROSP.map.fitBounds(pts,{padding:[30,30],maxZoom:15})}
+ PROSP.map.invalidateSize();var br=L.latLngBounds([-34,-74],[6,-34]),c=PROSP.centro,foco=pts.filter(function(p){return br.contains(p)});
+ if(c){var perto=foco.filter(function(p){return PROSP.map.distance(c,p)<=60000});if(perto.length)foco=perto}
+ if(foco.length)PROSP.map.fitBounds(foco,{padding:[30,30],maxZoom:15})}
 function pnLeadsMostrar(b,l){PROSP.lista=l.filter(pnNoRaio);PROSP.filtro="todas";pnChipsSel(b,"ppFil","todas");b.querySelector("#ppF").hidden=!PROSP.lista.length;pnRender(b)}
 function pnCsv(){var cel=function(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},k=["nome","categoria","endereco","telefone","site","nota","avaliacoes","maps_link"],
  t="\ufeff"+[k].concat(PROSP.lista.filter(pnPassa).map(function(l){return k.map(function(c){return l[c]})})).map(function(r){return r.map(cel).join(";")}).join("\r\n"),a=document.createElement("a");
@@ -1138,7 +1140,7 @@ function pnProspResp(b,r,n){var st=b.querySelector("#ppS"),bt=b.querySelector("#
 function pnProspIniciar(b){var st=b.querySelector("#ppS"),bt=b.querySelector("#ppB"),ci=b.querySelector("#ppC");pnCota(b);pnCarteira(b);
  PROSP.cat="todos_calcados";PROSP.km=0;PROSP.pt=PROSP.centro=PROSP.busca=null;PROSP.lista=[];PROSP.seq=0;pnMapa(b);
  pnChipsBind(b,"ppCat",function(v){PROSP.cat=v});pnChipsBind(b,"ppKm",function(v){PROSP.km=+v;pnCircle()});pnChipsBind(b,"ppFil",function(v){PROSP.filtro=v;pnRender(b)});b.querySelector("#ppCsv").onclick=pnCsv;
- ci.onchange=function(){var n=++PROSP.seq;PROSP.pt=PROSP.centro=null;pnCircle();if(ci.value.trim().length>1)pnGeo(ci.value.trim()).then(function(p){if(n===PROSP.seq&&p){PROSP.centro=p;pnCircle()}})};
+ ci.onchange=function(){var n=++PROSP.seq;PROSP.pt=PROSP.centro=null;if(PROSP.pins)PROSP.pins.clearLayers();pnCircle();if(ci.value.trim().length>1)pnGeo(ci.value.trim()).then(function(p){if(n===PROSP.seq&&p){PROSP.centro=p;pnCircle()}})};
  bt.onclick=function(){var c=ci.value.trim(),km=PROSP.km;if(c.length<2){st.textContent=PERR.dados;return}
   bt.disabled=true;st.textContent="Buscando lojas… isso pode levar até 2 minutos. Mantenha esta tela aberta.";PROSP.lista=[];b.querySelector("#ppF").hidden=true;b.querySelector("#ppR").innerHTML="";if(PROSP.pins)PROSP.pins.clearLayers();
   (PROSP.pt?Promise.resolve(PROSP.pt):pnGeo(c)).then(function(p){if(km&&!p){st.textContent="Não achei essa cidade no mapa. Toque no mapa ou escolha Cidade Toda.";bt.disabled=false;return}
