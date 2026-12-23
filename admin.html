@@ -36,7 +36,10 @@ var MODULOS_SISTEMA={ /* novo módulo = nova chave aqui + MOD("chave") no site *
   off:"Desligado: tudo isso some e todas as grades aparecem como caixa normal."},
  preco_medio:{nome:"Tabela de Preço Médio",desc:"Seletor de prazo e preço por prazo",
   on:"Ligado: o cliente escolhe o prazo (à vista, 60, 75 ou 90), o preço muda conforme o prazo e a tabela aparece no pedido, PDF, e-mail e WhatsApp.",
-  off:"Desligado: preço único à vista, sem seletor de prazo e sem textos de tabela de preço."}};
+  off:"Desligado: preço único à vista, sem seletor de prazo e sem textos de tabela de preço."},
+ prospeccao:{nome:"Prospecção Google Maps",desc:"Aba Buscar Novos Clientes no painel do representante",
+  on:"Ligado: o representante ganha a aba Buscar Novos Clientes no painel (até 3 buscas novas por dia, com cache de 30 dias), chama lojistas no WhatsApp e salva na carteira.",
+  off:"Desligado: a aba não aparece e o servidor recusa as buscas."}};
 function modsHtml(m){var cur=m.modulos_json||{};return'<div class="mu" style="margin:10px 0 2px"><b>Módulos da marca</b></div>'+Object.keys(MODULOS_SISTEMA).map(function(k){var d=MODULOS_SISTEMA[k];
  return'<label class="sw"><input type="checkbox" class="f-mod" data-k="'+k+'"'+(cur[k]===true?" checked":"")+'><span><b>'+E(d.nome)+'</b><br><small class="cap">'+E(d.on)+'<br>'+E(d.off)+'</small></span></label>'}).join("")+'<input type="hidden" class="f-modx" value="'+E(JSON.stringify(cur))+'">'}
 function mods(c){var o={};try{o=JSON.parse(c.querySelector(".f-modx").value)||{}}catch(e){}Array.prototype.forEach.call(c.querySelectorAll(".f-mod"),function(i){o[i.dataset.k]=i.checked});return o}
