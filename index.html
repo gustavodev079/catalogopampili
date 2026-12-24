@@ -1128,9 +1128,14 @@ html body .hero-dark .fio-curva .f{stroke:#fff;stroke-width:2.2;filter:drop-shad
 html body .hero-dark .fio-curva .domo{fill:#FFE6EC;stroke:none}
 .v40{position:absolute;left:0;right:0;top:calc(124px + env(safe-area-inset-top,0px));z-index:5;text-align:center}
 .v40 h2{margin:0 0 6px;font:800 24px/1.2 'Plus Jakarta Sans',sans-serif;color:#1E1B24;letter-spacing:-.01em}
-.v40 div{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:0 calc(50% - 77px)}
-.v40 div::-webkit-scrollbar{display:none}
+.v40>div:last-child{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:0 calc(50% - 77px)}
+.v40>div:last-child::-webkit-scrollbar{display:none}
 .v40 img{flex:none;width:154px;height:208px;object-fit:cover;object-position:center 20%;border-radius:16px;scroll-snap-align:center;box-shadow:0 10px 22px -10px #7a2348aa}
+</style>
+<style id="v20css">
+.v40 .rep-pill-wrap{margin:0 0 10px}
+.v40 img{width:128px!important;height:168px!important}
+html body .v40>div:last-child{padding:0 calc(50% - 64px)!important}
 </style>
 </head><body>
 <section class="hero-dark">
@@ -2461,8 +2466,8 @@ new IntersectionObserver(function(e){var x=e[0];if(x.intersectionRatio>=.5&&!vis
 /* "Pronta Entrega": os banners que não vão para a tela de agradecimento (todos menos os 3 últimos) */
 (function(){
 var hero=document.querySelector(".hero-dark"),hc=document.getElementById("hcar"),s=document.createElement("div");if(!hero||typeof BANNERS==="undefined")return;
-s.className="v40";s.innerHTML="<h2>Pronta Entrega</h2><div></div>";hero.appendChild(s);var fila=s.lastChild,antes="";
-function monta(){var l=BANNERS.length>3?BANNERS.slice(0,-3):BANNERS.slice(0,1),k=l.map(function(b){return b[0]}).join("|");if(k===antes)return;antes=k;s.hidden=!l.length;fila.innerHTML="";
+s.className="v40";s.innerHTML="<div></div>";hero.appendChild(s);var fila=s.lastChild,antes="",pilula=hero.querySelector(".rep-pill-wrap");if(pilula)s.insertBefore(pilula,fila);
+function monta(){var l=BANNERS.length>3?BANNERS.slice(0,-3):BANNERS.slice(0,1),k=l.map(function(b){return b[0]}).join("|");if(k===antes)return;antes=k;fila.hidden=!l.length;fila.innerHTML="";
  l.forEach(function(b){var i=new Image();i.alt="Campanha Pampili";i.onerror=function(){imgFb(i)};i.src=b[0];fila.appendChild(i)})}
 monta();if(hc)new MutationObserver(monta).observe(hc,{childList:true,subtree:true});setTimeout(monta,2500);
 })();
