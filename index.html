@@ -1161,6 +1161,9 @@ html body .v40>div:last-child>img{position:absolute;left:0;top:0;-webkit-user-dr
 @media (min-width:1100px){html body #g{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media (min-width:1500px){html body #g{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:1440px}}
 </style>
+<style id="v25css">
+@media (hover:hover){#pzt #pzb .pz{cursor:default!important}}
+</style>
 </head><body>
 <section class="hero-dark">
   <div>
@@ -2321,26 +2324,28 @@ var rec={};function recorta(src,img){if(rec[src]){img.src=rec[src];return}img.sr
 function arco(el,alt,giro){var w=el.clientWidth,l=el.getBoundingClientRect().left;Array.prototype.forEach.call(el.querySelectorAll("button"),function(b){var r=b.getBoundingClientRect(),u=Math.max(-1.2,Math.min(1.2,(b.offsetLeft-el.scrollLeft+b.offsetWidth/2-w/2)/(w/2)));b.style.transform="translateY("+u*u*alt+"px) rotate("+u*giro+"deg)"})}
 function curva(){}
 /* fita sem fim com posição própria: não usa a rolagem do navegador, então não tem borda nem briga com a inércia */
-function fita(pegar,passo,alt,giro){var pos=0,v=0,x0=0,ult=0,antes=0,arrasta=false,andou=0,pausa=0;
+function fita(pegar,passo,alt,giro,fixo){var pos=0,iniciou=false,v=0,x0=0,ult=0,antes=0,arrasta=false,andou=0,pausa=0;
  d.addEventListener("pointerdown",function(e){var el=pegar();if(!el||!el.contains(e.target))return;arrasta=true;andou=0;v=0;x0=e.clientX;ult=e.timeStamp},{passive:true});
  d.addEventListener("pointermove",function(e){if(!arrasta)return;var dx=e.clientX-x0,dt=Math.max(8,e.timeStamp-ult);x0=e.clientX;ult=e.timeStamp;pos-=dx;andou+=Math.abs(dx);v=Math.max(-2.5,Math.min(2.5,-dx/dt))},{passive:true});
  function solta(){if(arrasta){arrasta=false;pausa=performance.now()+2000}}
  d.addEventListener("pointerup",solta,{passive:true});d.addEventListener("pointercancel",solta,{passive:true});
  d.addEventListener("click",function(e){var el=pegar();if(el&&el.contains(e.target)&&andou>8){e.stopPropagation();e.preventDefault()}andou=0},true);
  d.addEventListener("dragstart",function(e){var el=pegar();if(el&&el.contains(e.target))e.preventDefault()});
- (function quadro(t){requestAnimationFrame(quadro);var dt=Math.min(40,t-antes||16);antes=t;var el=pegar();if(!el)return;var it=el.children,itens=[],i;for(i=0;i<it.length;i++)if(it[i].tagName!=="SPAN")itens.push(it[i]);var total=itens.length*passo,W=el.clientWidth;if(!total||!W)return;
-  if(!arrasta){if(Math.abs(v)>.03){pos+=v*dt;v*=Math.pow(.94,dt/16)}else if(t>pausa&&!(matchMedia("(hover:hover)").matches&&el.matches(":hover")))pos+=dt*.018}
-  pos=((pos%total)+total)%total;
-  for(i=0;i<itens.length;i++){var b=itens[i],x=(((i*passo-pos)%total)+total)%total-passo,u=Math.max(-1.3,Math.min(1.3,(x+b.offsetWidth/2-W/2)/(W/2)));b.style.transform="translate3d("+x+"px,"+u*u*alt+"px,0) rotate("+u*giro+"deg)"}})(0)}
+ (function quadro(t){requestAnimationFrame(quadro);var dt=Math.min(40,t-antes||16);antes=t;var el=pegar();if(!el)return;var it=el.children,itens=[],i;for(i=0;i<it.length;i++)if(it[i].tagName!=="SPAN")itens.push(it[i]);var n=itens.length,W=el.clientWidth;if(!n||!W)return;
+  var p=fixo==="caber"?Math.min(passo,W/n):passo,total=n*p,max=Math.max(0,total-W),sobra=Math.max(0,(W-total)/2);
+  if(fixo&&!iniciou){iniciou=true;pos=max/2}
+  if(!arrasta){if(Math.abs(v)>.03){pos+=v*dt;v*=Math.pow(.94,dt/16)}else if(!fixo&&t>pausa&&!(matchMedia("(hover:hover)").matches&&el.matches(":hover")))pos+=dt*.018}
+  if(fixo){var q=Math.max(0,Math.min(max,pos));if(q!==pos)v=0;pos=q}else pos=((pos%total)+total)%total;
+  for(i=0;i<n;i++){var b=itens[i],x=fixo?sobra+i*p-pos:(((i*p-pos)%total)+total)%total-p;if(fixo==="caber")b.style.setProperty("width",(p-6)+"px","important");var u=Math.max(-1.3,Math.min(1.3,(x+b.offsetWidth/2-W/2)/(W/2)));b.style.transform="translate3d("+(fixo==="caber"?x+3:x)+"px,"+u*u*alt+"px,0) rotate("+u*giro+"deg)"}})(0)}
 window.fita=fita;
-function triplica(el){var bs=Array.prototype.slice.call(el.querySelectorAll("button"));if(!bs.length||el.dataset.n==="1")return;for(var k=0;k<6;k++)bs.forEach(function(b){var c=b.cloneNode(true);el.appendChild(c)})}
+function triplica(el){var bs=Array.prototype.slice.call(el.querySelectorAll("button"));if(!bs.length||el.dataset.n==="1")return;for(var k=0;k<0;k++)bs.forEach(function(b){var c=b.cloneNode(true);el.appendChild(c)})}
 var pzb=q("#pzb");function abas(){var z=pzb.querySelector(".pz");if(z&&!z.dataset.loop){z.dataset.loop=1;triplica(z)}}
 new MutationObserver(abas).observe(pzb,{childList:true,subtree:true});abas();
-fita(function(){return lista},128,54,11);fita(function(){return pzb.querySelector(".pz")},112,62,12);
+fita(function(){return lista},128,54,11,true);fita(function(){return pzb.querySelector(".pz")},112,62,12,"caber");
 var centrou=false;
 function monta(){lista.innerHTML="";Array.prototype.forEach.call(cat.querySelectorAll("button[data-k]"),function(o){var k=o.dataset.k,p=P.filter(function(p){return visM(p)&&p.k===k&&p.img})[0];if(!p)return;
  var b=d.createElement("button"),i=d.createElement("img"),s=d.createElement("span");b.type="button";b.className="cat-flutuante-item"+(o.className==="on"?" on":"");b.dataset.k=k;i.alt="";s.textContent=o.querySelector("b").textContent;b.appendChild(i);b.appendChild(s);lista.appendChild(b);recorta(p.img,i)});
- var orig=Array.prototype.slice.call(lista.children);for(var r=0;r<6;r++)orig.forEach(function(b){var c=b.cloneNode(true),im=c.querySelector("img"),src=b.querySelector("img");lista.appendChild(c);new MutationObserver(function(){im.src=src.src}).observe(src,{attributes:true});im.src=src.src});
+ var orig=Array.prototype.slice.call(lista.children);for(var r=0;r<0;r++)orig.forEach(function(b){var c=b.cloneNode(true),im=c.querySelector("img"),src=b.querySelector("img");lista.appendChild(c);new MutationObserver(function(){im.src=src.src}).observe(src,{attributes:true});im.src=src.src});
  if(!centrou&&lista.children.length){centrou=true;}curva()}
 new MutationObserver(monta).observe(cat,{childList:true});monta();lista.addEventListener("scroll",curva,{passive:true});addEventListener("resize",curva);
 /* aciona o filtro original e rola suave até a grade */
